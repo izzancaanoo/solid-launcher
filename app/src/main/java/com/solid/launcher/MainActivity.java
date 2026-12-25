@@ -139,6 +139,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         clock();
         shelf.invalidate();
         BottomActivity.showMenu(this, () -> started && !launched);
+        Running.check(this, () -> BottomActivity.showMenu(this, () -> started && !launched));
         // Quizá se viene de instalar algo en GameNative o de construir un juego en Peanuts.
         if (PC.equals(screen)) checkPc();
         else if (returned) refreshRoots();
@@ -520,6 +521,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (i.hasExtra("LIBRETRO") && !g.id.equals(prefs.getString("lastGame", null)))
             getSystemService(android.app.ActivityManager.class).killBackgroundProcesses(pkg);
         if (!start(i, g.folder, true)) return;
+        Running.set(this, pkg, g.title());
         g.last = System.currentTimeMillis();
         prefs.edit().putString("lastGame", g.id).apply();
         save();
@@ -533,10 +535,22 @@ public final class MainActivity extends Activity implements Shelf.Host {
         return true;
     }
 
+    private void closeGame(Running.Open o) {
+        Sheet.closing(this, o, () -> Running.close(this, o, ok -> {
+            if (!ok) {
+                Apps.forceStop(this, o.pkg(), Launch.AUTO);
+                return;
+            }
+            toast(o.name() + " cerrado");
+            BottomActivity.showMenu(this, () -> started && !launched);
+        })).show();
+    }
+
     private void openApp(App a, int display) {
         boolean play = a.game() && display != Launch.BOTTOM;
         if (play) Launch.freeRam(this, a.pkg());
         if (!Apps.start(this, Apps.intent(a), display) || !play) return;
+        Running.set(this, a.pkg(), a.label());
         launched = true;
         BottomActivity.gameStarted(this);
     }
@@ -669,6 +683,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
         endMove();
         Folder cur = lib.find(screen);
         Sheet s = new Sheet(this, "Menú");
+        Running.Open open = Running.get(this);
+        if (open != null) s.row("Cerrar " + open.name(), null, () -> closeGame(open));
         if (PC.equals(screen)) s.row("Opciones de PC", null, this::pcMenu);
         if (cur != null) s.row("Opciones de " + cur.name, null, () -> folderMenu(cur));
         s.row("Buscar juego", "SELECT", this::search);

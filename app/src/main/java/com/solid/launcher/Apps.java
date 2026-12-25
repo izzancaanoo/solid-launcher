@@ -77,7 +77,13 @@ final class Apps {
         return false;
     }
 
-    private static void toast(Context c, String s) {
+    /** Sin el servicio de AYN: la pantalla de Android donde se puede detener a mano. */
+    static void forceStop(Context c, String pkg, int display) {
+        toast(c, "Esta consola no deja cerrarlo desde Solid: pulsa «Forzar detención»");
+        start(c, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)), display);
+    }
+
+    static void toast(Context c, String s) {
         Toast.makeText(c, s, Toast.LENGTH_LONG).show();
     }
 }

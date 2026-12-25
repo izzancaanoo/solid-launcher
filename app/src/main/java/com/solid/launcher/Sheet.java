@@ -186,6 +186,11 @@ final class Sheet extends Dialog {
         new Sheet(c, msg).row("Cancelar", null, () -> {}).row(yes, null, run).show();
     }
 
+    static Sheet closing(Context c, Running.Open o, Runnable run) {
+        return new Sheet(c, "¿Cerrar " + o.name() + "? Se pierde lo que no hayas guardado")
+                .row("Cancelar", null, () -> {}).row("Cerrar juego", null, run);
+    }
+
     /** Pide un texto. */
     static void ask(Context c, String title, String initial, Consumer<String> done) {
         float dp = c.getResources().getDisplayMetrics().density;

@@ -56,7 +56,10 @@ public final class BottomActivity extends Activity implements Shelf.Host {
                     sleep();
                 }
                 case MENU -> {
-                    if (!game && shelf != null) return;
+                    if (!game && shelf != null) {
+                        action();
+                        return;
+                    }
                     playing(false);
                     main.removeCallbacks(sleep);
                     if (visible) wake();
@@ -224,7 +227,14 @@ public final class BottomActivity extends Activity implements Shelf.Host {
             shelf.requestFocus();
         }
         loadApps();
+        action();
+        Running.check(this, this::action);
         touched();
+    }
+
+    /** "Cerrar juego", solo si hay alguno abierto. */
+    private void action() {
+        if (shelf != null) shelf.setAction(Running.get(this) != null ? "✕  Cerrar juego" : null);
     }
 
     private void loadApps() {
@@ -312,13 +322,27 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         boolean play = display == Launch.TOP && a.game();
         if (play) Launch.freeRam(this, a.pkg());
         if (Apps.start(this, Apps.intent(a), display) && play) {
+            Running.set(this, a.pkg(), a.label());
             playing(true);
             sleep();
         }
     }
 
     @Override
-    public void menu() {}
+    public void menu() {
+        Running.Open o = Running.get(this);
+        if (o == null) return;
+        show(Sheet.closing(this, o, () -> Running.close(this, o, ok -> {
+            if (!ok) {
+                Apps.forceStop(this, o.pkg(), Launch.BOTTOM);
+                return;
+            }
+            Apps.toast(this, o.name() + " cerrado");
+            playing(false);
+            if (visible) wake();
+            Apps.start(this, new Intent(this, MainActivity.class), Launch.TOP);
+        })));
+    }
 
     @Override
     public void back() {}

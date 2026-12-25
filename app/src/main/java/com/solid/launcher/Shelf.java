@@ -98,6 +98,8 @@ final class Shelf extends View {
     private String title = "", subtitle = "", status = "", empty = "", progress;
     private String[] hints = {};
     private boolean root = true, menu = true;
+    private String action;
+    private float actionX;
     private int sizeMode = 1;
 
     private int sel, prev = -1;
@@ -149,7 +151,7 @@ final class Shelf extends View {
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
                 if (e.getY() < header) {
-                    if (menu && e.getX() > getWidth() - 72 * dp) host.menu();
+                    if (menu ? e.getX() > getWidth() - 72 * dp : action != null && e.getX() > actionX) host.menu();
                     else if (!root && e.getX() < getWidth() / 2f) host.back();
                     return true;
                 }
@@ -237,6 +239,12 @@ final class Shelf extends View {
     }
 
     /** Quita el botón de menú (pantalla inferior). */
+    /** Botón arriba a la derecha en lugar del menú; null lo quita. Al tocarlo, host.menu(). */
+    void setAction(String label) {
+        action = label;
+        invalidate();
+    }
+
     void hideMenu() {
         menu = false;
     }
@@ -650,6 +658,15 @@ final class Shelf extends View {
         }
         // Menú
         float mx = w - pad - 18 * dp;
+        if (action != null && !menu) {
+            style(bold, 14, Color.WHITE);
+            float tw = text.measureText(action);
+            actionX = w - pad - tw - 28 * dp;
+            fill.setColor(0xFF232329);
+            c.drawRoundRect(actionX, y - 23 * dp, w - pad, y + 11 * dp, 17 * dp, 17 * dp, fill);
+            c.drawText(action, actionX + 14 * dp, y - dp, text);
+            mx = actionX;
+        }
         fill.setColor(GRAY);
         for (int i = 0; menu && i < 3; i++)
             c.drawRoundRect(mx + (i == 2 ? 6 * dp : 0), y - (13 - i * 6) * dp, mx + 18 * dp, y - (11 - i * 6) * dp, dp, dp, fill);

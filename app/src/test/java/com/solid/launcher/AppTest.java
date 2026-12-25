@@ -107,6 +107,7 @@ public class AppTest {
         Robolectric.buildContentProvider(Storage.class).create(info);
         Storage.FILES.clear();
         Storage.mtime = 5;
+        Running.shell = c -> null;
         String[] files = {
                 "psp/Persona 3 Portable (Europe).iso", "psp/God of War - Chains of Olympus (USA).iso", "psp/Patapon.iso",
                 "psp/Crisis Core - Final Fantasy VII.iso", "psp/Daxter.iso", "psp/Lumines.iso", "psp/LocoRoco.iso",
@@ -660,6 +661,58 @@ public class AppTest {
         f.addCategory(Intent.CATEGORY_LAUNCHER);
         Shadow.<ShadowPackageManager>extract(RuntimeEnvironment.getApplication().getPackageManager())
                 .addIntentFilterForActivity(new ComponentName(pkg, activity), f);
+    }
+
+    @Test public void cerrarJuego() throws Exception {
+        launchable("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity");
+        int id = org.robolectric.shadows.ShadowDisplayManager.addDisplay("w496dp-h432dp-400dpi");
+        List<String> cmds = java.util.Collections.synchronizedList(new ArrayList<>());
+        boolean[] alive = {true};
+        Running.shell = c -> {
+            cmds.add(c);
+            if (c.startsWith("am ")) alive[0] = false;
+            return c.startsWith("ps ") ? alive[0] ? "2\n" : "0\n" : "";
+        };
+        launch();
+        addRoot();
+        assertNull(Running.get(act));
+        act.open(new Shelf.Item(Shelf.COVER, game("psp", "Patapon"), "", null, null, 0));
+        idle();
+        assertEquals("org.ppsspp.ppsspp", Running.get(act).pkg());
+        assertEquals("Patapon", Running.get(act).name());
+
+        // Vivo: no se olvida.
+        Running.check(act, () -> fail("sigue abierto"));
+        Thread.sleep(200);
+        idle();
+        assertNotNull(Running.get(act));
+
+        ActivityController<BottomActivity> c = Robolectric.buildActivity(BottomActivity.class, new Intent(),
+                android.app.ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
+        bottom = c.get();
+        c.setup();
+        tap(200, 300);
+        idle();
+        shot(bottom, "11_cerrar_abajo");
+        bottom.menu();
+        Dialog ask = ShadowDialog.getLatestDialog();
+        assertTrue(ask instanceof Sheet && ask.isShowing());
+        assertFalse("sin confirmar no cierra", cmds.stream().anyMatch(x -> x.startsWith("am ")));
+        ask.dismiss();
+
+        Boolean[] done = {null};
+        Running.close(act, Running.get(act), ok -> done[0] = ok);
+        for (int i = 0; i < 50 && done[0] == null; i++) {
+            Thread.sleep(50);
+            idle();
+        }
+        assertEquals(true, done[0]);
+        assertTrue(cmds.contains("am force-stop org.ppsspp.ppsspp"));
+        assertNull(Running.get(act));
+
+        // Nada que no sea un paquete llega a la orden.
+        Running.set(act, "a.b; reboot", "x");
+        assertNull(Running.get(act));
     }
 
     @Test public void segundaPantalla() throws Exception {

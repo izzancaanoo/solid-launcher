@@ -15,6 +15,12 @@ Muestra todas las aplicaciones y pregunta en qué pantalla abrir cada una. Al ab
 un toque enseña el menú para abrir una app abajo y, si no se usa, a los 15 segundos vuelve a negro.
 Se puede desactivar en Menú → Ajustes.
 
+## Cerrar el juego
+
+Con un juego abierto, toca la pantalla inferior y pulsa «Cerrar juego», o vuelve a Solid y ábrelo desde el Menú. Cierra
+la app entera, con todos sus procesos. Usa el servicio de sistema de AYN (`PServerBinder`), al que solo se le pide
+detener esa app y contar sus procesos; en otras consolas abre la pantalla de Android para forzar la detención.
+
 ## PC (GameNative)
 
 La carpeta PC reúne los juegos instalados en GameNative y los abre directamente. Se conecta una vez: en GameNative,
