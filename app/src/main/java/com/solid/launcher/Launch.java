@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 final class Launch {
     /** Emulador elegido a mano fuera del catálogo: "pkg:paquete". */
     static final String APP = "pkg:";
+    static final ComponentName PEANUTS = new ComponentName("dev.nxnative.android.peanuts", "dev.nxnative.android.peanuts.Launch");
     private static final Pattern TOKEN = Pattern.compile("%([^%]+)%(?:=(\"(?:[^\"\\\\]|\\\\.)*\"|\\S+))?");
     /** Multisistema: solo por defecto si no hay nada más específico. */
     private static final Set<String> GENERIC = Set.of("MAME4DROID", "MAME4DROID-CURRENT", "MAME4DROID-2024",
@@ -88,6 +89,7 @@ final class Launch {
             return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                     .setComponent(ComponentName.unflattenFromString(g.id));
         }
+        if (Catalog.peanuts(g)) return peanuts(c, g); // Ningún emulador abre estos ficheros.
         String choice = g.emu != null ? g.emu : g.folder.emu;
         if (choice != null && choice.startsWith(APP)) {
             Uri uri = uri(g, g.id);
@@ -108,9 +110,18 @@ final class Launch {
         return build(c, g, t);
     }
 
+    /** Peanuts Native arranca el juego construido; si le falta algo, se abre con ese juego delante. */
+    private static Intent peanuts(Context c, Library.Game g) throws Failure {
+        if (exists(c, PEANUTS) == null) throw new Failure("Este juego necesita Peanuts Native, y no está instalado");
+        return new Intent().setComponent(PEANUTS).putExtra("game", Scanner.path(g.id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    }
+
     /** GameNative, si está instalado. */
     static ComponentName gameNative(Context c) {
-        ComponentName cn = new ComponentName("app.gamenative", "app.gamenative.MainActivity");
+        return exists(c, new ComponentName("app.gamenative", "app.gamenative.MainActivity"));
+    }
+
+    private static ComponentName exists(Context c, ComponentName cn) {
         try {
             c.getPackageManager().getActivityInfo(cn, 0);
             return cn;

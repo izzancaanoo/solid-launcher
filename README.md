@@ -20,6 +20,11 @@ Se puede desactivar en Menú → Ajustes.
 La carpeta PC reúne los juegos instalados en GameNative y los abre directamente. Se conecta una vez: en GameNative,
 Ajustes → Interfaz → Sincronización de frontend, elige `ROMs/windows` para cada tienda. Los de Steam traen su carátula sola.
 
+## Switch (Peanuts Native)
+
+Los juegos ya construidos en [Peanuts Native](https://github.com/igawa6/peanuts-native) salen en la carpeta Switch y se
+abren directamente. Se conecta una vez: en Peanuts, Settings → Library → Add folder → Frontend, elige `ROMs/switch`.
+
 ## Desarrollo
 
 - **Publicar una versión:** `tools/release.sh 1.2 "Qué cambia"`

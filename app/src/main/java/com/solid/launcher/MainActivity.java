@@ -68,7 +68,9 @@ public final class MainActivity extends Activity implements Shelf.Host {
     private String screen = HOME;
     private int homeSel;
     private String query = "";
-    private boolean started, launched;
+    private boolean started, launched, returned;
+    /** Sube cuando se reconocen ficheros nuevos, para volver a mirar las carpetas ya escaneadas. */
+    private static final int FORMATS = 1;
     /** Se están ordenando las carpetas a mano. */
     private boolean moving;
 
@@ -107,6 +109,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
         homeSel = prefs.getInt("homeSel", 0);
         if (SEARCH.equals(screen)) screen = HOME;
         render(prefs.getInt("sel", 0));
+        if (prefs.getInt("formats", 0) != FORMATS) {
+            for (Folder f : romFolders()) f.mtime = 0;
+            save();
+            prefs.edit().putInt("formats", FORMATS).apply();
+        }
         main.postDelayed(this::refreshAndroid, 700);
         main.postDelayed(this::refreshRoots, 900);
         main.postDelayed(this::autoUpdate, 1500);
@@ -132,13 +139,17 @@ public final class MainActivity extends Activity implements Shelf.Host {
         clock();
         shelf.invalidate();
         BottomActivity.showMenu(this, () -> started && !launched);
-        if (PC.equals(screen)) checkPc(); // Quizá se viene de instalar algo en GameNative.
+        // Quizá se viene de instalar algo en GameNative o de construir un juego en Peanuts.
+        if (PC.equals(screen)) checkPc();
+        else if (returned) refreshRoots();
+        returned = false;
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         started = false;
+        returned = true;
         endMove();
         unregisterReceiver(tick);
         if (picking != null) endPick();
@@ -239,17 +250,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
 
     /** Las tarjetas del inicio, en el orden elegido. */
     private List<Item> tiles() {
-        List<Game> recent = new ArrayList<>();
-        for (Folder f : lib.folders) for (Game g : f.games) if (g.visible() && g.last > 0) recent.add(g);
-        recent.sort(Comparator.comparingLong((Game g) -> -g.last));
         List<Item> tiles = new ArrayList<>();
-        // La primera tarjeta es el último juego.
-        if (!recent.isEmpty()) {
-            Game g = recent.get(0);
-            Item i = new Item(Shelf.FOLDER, g, g.title(), "Seguir jugando  ·  " + place(g), image(g), Look.color(system(g)));
-            if (i.img == null) i = new Item(Shelf.FOLDER, g, i.title, i.sub, "art:" + system(g), i.color);
-            tiles.add(i);
-        }
         List<Game> favs = favs();
         if (!favs.isEmpty()) tiles.add(tile(FAVS, "Favoritos", favs, "fav"));
         if (showPc()) {
@@ -274,7 +275,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
 
     /** Identificador con el que se guarda la posición de una tarjeta; null si va siempre al principio. */
     private static String place(Item i) {
-        return i.data instanceof Folder f ? f.id : i.data instanceof Game || ADD.equals(i.data) ? null : (String) i.data;
+        return i.data instanceof Folder f ? f.id : ADD.equals(i.data) ? null : (String) i.data;
     }
 
     private static int fixed(List<Item> l) {
@@ -350,7 +351,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private static String place(Game g) {
-        return Catalog.pc(g) ? "PC" : g.folder.name;
+        return Catalog.pc(g) ? "PC" : Catalog.peanuts(g) ? "Peanuts Native" : g.folder.name;
     }
 
     private static String image(Game g) {
@@ -552,7 +553,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         Sheet s = new Sheet(this, g.title());
         s.row("Jugar", null, () -> play(g));
         s.row(g.is(Library.FAV) ? "Quitar de favoritos" : "Añadir a favoritos", null, () -> favorite(g));
-        if (!g.folder.android()) s.row("Emulador", emuLabel(g.folder, g), () -> chooseEmulator(g.folder, g));
+        if (!g.folder.android() && !Catalog.peanuts(g)) s.row("Emulador", emuLabel(g.folder, g), () -> chooseEmulator(g.folder, g));
         s.row("Carátula de SteamGridDB", null, () -> pickCover(g));
         s.row("Carátula desde un archivo", null, () -> {
             imageFor = g;
@@ -1056,7 +1057,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             shelf.setProgress(null);
             save();
             render();
-            pcCovers();
+            newCovers();
         }));
     }
 
@@ -1079,9 +1080,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     /** Los de Steam tienen carátula oficial sin clave; se bajan solas al aparecer el juego. */
-    private void pcCovers() {
-        List<Game> l = pcGames();
-        l.removeIf(g -> g.cover != null || g.tried || !"steam".equals(Scanner.ext(g.id)));
+    private void newCovers() {
+        List<Game> l = new ArrayList<>();
+        for (Folder f : lib.folders) for (Game g : f.games)
+            if (g.visible() && g.cover == null && !g.tried
+                    && ("steam".equals(Scanner.ext(g.id)) || Catalog.peanuts(g) && !key().isEmpty())) l.add(g);
         if (!l.isEmpty() && started && !batchRunning) download(l, true);
     }
 

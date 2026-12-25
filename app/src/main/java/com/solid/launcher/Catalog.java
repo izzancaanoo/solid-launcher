@@ -47,6 +47,8 @@ final class Catalog {
     /** Ficheros que GameNative crea por cada juego instalado (dentro llevan su ID) y la tienda de cada uno. */
     static final Map<String, String> NATIVE = Map.of("steam", "STEAM", "epic", "EPIC", "gog", "GOG",
             "amazon", "AMAZON", "pcgame", "CUSTOM_GAME");
+    /** Juegos de Switch ya construidos por Peanuts Native: su acceso directo (.nutshell) o el juego empaquetado (.nup). */
+    static final Set<String> PEANUTS = Set.of("nutshell", "nup");
     private static final Set<String> PC = Set.of("windows", "steam", "epic");
 
     private static Catalog instance;
@@ -90,6 +92,7 @@ final class Catalog {
         }
         // Sea cual sea la carpeta de PC que se elija en GameNative, sus juegos aparecen.
         for (String id : new String[]{"windows", "steam", "epic", "pc", "dos"}) systems.get(id).ext.addAll(NATIVE.keySet());
+        systems.get("switch").ext.addAll(PEANUTS);
         for (String id : systems.keySet()) alias.put(norm(id), id);
         String[] extra = {"3ds", "n3ds", "ds", "nds", "gamecube", "gc", "ngc", "gc", "ps1", "psx", "psone", "psx",
                 "playstation1", "psx", "vita", "psvita", "nsw", "switch", "ns", "switch", "dc", "dreamcast",
@@ -107,6 +110,10 @@ final class Catalog {
         return !g.folder.android() && (PC.contains(g.folder.system) || NATIVE.containsKey(Scanner.ext(g.id)));
     }
 
+    static boolean peanuts(Library.Game g) {
+        return !g.folder.android() && PEANUTS.contains(Scanner.ext(g.id));
+    }
+
     /** Carpeta en la que puede haber juegos de PC. */
     static boolean pc(Library.Folder f) {
         return PC.contains(f.system) || "pc".equals(f.system) || "dos".equals(f.system);
@@ -115,6 +122,7 @@ final class Catalog {
     /** Paquetes de todos los emuladores conocidos. */
     Set<String> packages() {
         Set<String> out = new HashSet<>();
+        out.add(Launch.PEANUTS.getPackageName());
         for (String[] entries : emus.values()) for (String e : entries) out.add(e.substring(0, e.indexOf('/')));
         return out;
     }

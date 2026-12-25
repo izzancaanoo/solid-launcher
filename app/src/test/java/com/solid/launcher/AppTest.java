@@ -339,7 +339,7 @@ public class AppTest {
         call("go", "home");
         shot("2_inicio");
         Object first = home.current().data;
-        assertTrue("la primera es el último juego", first instanceof Library.Game);
+        assertEquals("sin «Seguir jugando»", "fav", first);
         press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertTrue(home.current().data instanceof Library.Folder);
         for (int i = 0; i < 4; i++) shot("2_inicio_carpeta");
@@ -494,6 +494,41 @@ public class AppTest {
         addRoot();
         press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN);
         shot("7_pantalla_inferior");
+    }
+
+    @Test public void peanutsNative() throws Exception {
+        launch();
+        addRoot();
+        // Se acaba de construir un juego y se vuelve a Solid.
+        file("switch/Pokémon Legends Z-A [0100F43008C44000].nutshell");
+        file("switch/Hades II.nup");
+        Storage.mtime++;
+        act.onStop();
+        act.onStart();
+        idle();
+        Library.Game z = game("switch", "Pokémon Legends Z-A"), n = game("switch", "Hades II");
+        try {
+            Launch.intent(act, z);
+            fail();
+        } catch (Launch.Failure e) {
+            assertTrue(e.getMessage().contains("Peanuts Native"));
+        }
+        install("dev.nxnative.android.peanuts", "dev.nxnative.android.peanuts.Launch");
+        folder("switch").emu = "Eden"; // No afecta a los construidos.
+        Intent i = Launch.intent(act, z);
+        assertEquals(Launch.PEANUTS, i.getComponent());
+        assertEquals("/storage/emulated/0/ROMs/switch/Pokémon Legends Z-A [0100F43008C44000].nutshell",
+                i.getStringExtra("game").replace(android.os.Environment.getExternalStorageDirectory().getPath(), "/storage/emulated/0"));
+        assertEquals(Launch.PEANUTS, Launch.intent(act, n).getComponent());
+        assertEquals("dev.eden.eden_emulator", Launch.intent(act, game("switch", "Hades")).getComponent().getPackageName());
+        // Quien actualiza desde una versión que no los conocía los ve sin tocar nada.
+        folder("switch").games.remove(z);
+        result("save");
+        act.getSharedPreferences("solid", 0).edit().remove("formats").commit();
+        ctl.pause().stop().destroy();
+        launch();
+        idle();
+        assertNotNull(game("switch", "Pokémon Legends Z-A"));
     }
 
     private List<Object> homeOrder() throws Exception {
