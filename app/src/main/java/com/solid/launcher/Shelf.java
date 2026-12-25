@@ -36,6 +36,8 @@ final class Shelf extends View {
         final String title, sub, img;
         final int color;
         boolean fav;
+        /** Juegos que se ven debajo en el inicio. */
+        List<Item> row = List.of();
         private String fit;
         private float fitW;
         private StaticLayout art;
@@ -78,21 +80,23 @@ final class Shelf extends View {
         void back();
     }
 
-    private static final int GRAY = 0xFF8B8B95, DIM = 0xFF5A5A63, LINE = 0xFF222227;
+    static final int GRAY = 0xFF8B8B95, DIM = 0xFF5A5A63, LINE = 0xFF222227;
 
     private final Host host;
-    private final Covers covers;
+    final Covers covers;
     private final float dp;
-    private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fade = new Paint();
-    private final Typeface bold = Typeface.create(Typeface.SANS_SERIF, 600, false);
-    private final Typeface regular = Typeface.create(Typeface.SANS_SERIF, 400, false);
+    final Typeface bold = Typeface.create(Typeface.SANS_SERIF, 600, false);
+    final Typeface regular = Typeface.create(Typeface.SANS_SERIF, 400, false);
     private final OverScroller scroller;
     private final GestureDetector gestures;
 
     private List<Section> sections = new ArrayList<>();
+    /** Solo en el inicio. */
+    private Rail rail;
     private String title = "", subtitle = "", status = "", empty = "", progress;
     private String[] hints = {};
     private boolean root = true, menu = true;
@@ -123,17 +127,23 @@ final class Shelf extends View {
             @Override
             public boolean onDown(MotionEvent e) {
                 scroller.forceFinished(true);
+                if (rail != null) rail.down(e.getY());
                 return true;
             }
 
             @Override
             public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
-                setScroll(scroll + dy);
+                if (rail != null) rail.drag(dx);
+                else setScroll(scroll + dy);
                 return true;
             }
 
             @Override
             public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                if (rail != null) {
+                    rail.fling(vx);
+                    return true;
+                }
                 scroller.fling(0, (int) scroll, 0, (int) -vy, 0, 0, 0, (int) maxScroll());
                 postInvalidateOnAnimation();
                 return true;
@@ -146,6 +156,12 @@ final class Shelf extends View {
                     else if (!root && e.getX() < getWidth() / 2f) host.back();
                     return true;
                 }
+                if (rail != null) {
+                    Item it = rail.hit(e.getX(), e.getY());
+                    invalidate();
+                    if (it != null) host.open(it);
+                    return true;
+                }
                 int i = hit(e.getX(), e.getY());
                 if (i >= 0) {
                     sel = i;
@@ -156,6 +172,13 @@ final class Shelf extends View {
 
             @Override
             public void onLongPress(MotionEvent e) {
+                if (rail != null) {
+                    Item it = e.getY() < header ? null : rail.hit(e.getX(), e.getY());
+                    if (it == null) return;
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    host.options(it);
+                    return;
+                }
                 int i = e.getY() < header ? -1 : hit(e.getX(), e.getY());
                 if (i < 0) return;
                 sel = i;
@@ -167,6 +190,21 @@ final class Shelf extends View {
 
     // ---- Contenido ----
 
+    /** Inicio: un carrusel en vez de secciones. */
+    void showHome(String title, String subtitle, List<Item> tiles, int selected, String... hints) {
+        Rail old = rail;
+        show(title, subtitle, true, new ArrayList<>(), null, 0, hints);
+        if (old == null) rail = new Rail(this, dp, tiles, selected);
+        else (rail = old).update(tiles);
+        if (getWidth() > 0) rail.layout(getWidth(), getHeight());
+    }
+
+    static int mix(int a, int b, float t) {
+        return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t),
+                (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t),
+                (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
+    }
+
     void show(String title, String subtitle, boolean root, List<Section> s, String empty, int selected, String... hints) {
         this.title = title;
         this.subtitle = subtitle;
@@ -174,6 +212,7 @@ final class Shelf extends View {
         this.empty = empty;
         this.hints = hints;
         sections = s;
+        rail = null;
         prev = -1;
         sel = Math.max(0, Math.min(selected, count() - 1));
         scroller.forceFinished(true);
@@ -210,11 +249,11 @@ final class Shelf extends View {
     }
 
     int selected() {
-        return sel;
+        return rail != null ? rail.selected() : sel;
     }
 
     Item current() {
-        return count() == 0 ? null : item(sel);
+        return rail != null ? rail.current() : count() == 0 ? null : item(sel);
     }
 
     private int count() {
@@ -235,6 +274,7 @@ final class Shelf extends View {
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
+        if (rail != null) rail.layout(w, h);
         layoutSections();
         if (count() > 0) scroll = target();
     }
@@ -315,7 +355,9 @@ final class Shelf extends View {
             keys = false;
             invalidate();
         }
-        return gestures.onTouchEvent(e);
+        boolean done = gestures.onTouchEvent(e);
+        if (rail != null && (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL)) rail.release();
+        return done;
     }
 
     private void select(int i) {
@@ -330,6 +372,11 @@ final class Shelf extends View {
     }
 
     boolean move(int key) {
+        if (rail != null) {
+            keys = true;
+            rail.move(key);
+            return true;
+        }
         if (count() == 0) return false;
         if (!keys) {
             // La primera pulsación tras tocar la pantalla solo enseña el foco.
@@ -407,6 +454,12 @@ final class Shelf extends View {
 
     @Override
     protected void onDraw(Canvas c) {
+        if (rail != null) {
+            rail.draw(c);
+            drawHeader(c);
+            if (keys) drawHints(c);
+            return;
+        }
         if (scroller.computeScrollOffset()) {
             scroll = Math.max(0, Math.min(scroller.getCurrY(), maxScroll()));
             postInvalidateOnAnimation();
@@ -455,7 +508,7 @@ final class Shelf extends View {
         if (keys) drawHints(c);
     }
 
-    private void style(Typeface f, float sp, int color) {
+    void style(Typeface f, float sp, int color) {
         text.setTypeface(f);
         text.setTextSize(sp * dp);
         text.setColor(color);
@@ -512,7 +565,7 @@ final class Shelf extends View {
         c.restore();
     }
 
-    private void image(Canvas c, Covers.Img img, float x, float y, float w, float h, float r) {
+    void image(Canvas c, Covers.Img img, float x, float y, float w, float h, float r) {
         float k = Math.max(w / img.w, h / img.h);
         long age = SystemClock.uptimeMillis() - img.born;
         img.paint.setAlpha(age >= 160 ? 255 : (int) (age * 255 / 160));
@@ -526,7 +579,7 @@ final class Shelf extends View {
         c.restore();
     }
 
-    private void cover(Canvas c, Item it, float x, float y, float w, float h, float r) {
+    void cover(Canvas c, Item it, float x, float y, float w, float h, float r) {
         boolean icon = it.img != null && it.img.startsWith("app:");
         Covers.Img img = covers.get(it.img, (int) (icon ? w * .55f : w));
         if (img == null || icon) {
@@ -597,7 +650,7 @@ final class Shelf extends View {
     private void drawHeader(Canvas c) {
         float w = getWidth(), y = 38 * dp;
         fill.setColor(Color.BLACK);
-        c.drawRect(0, 0, w, header, fill);
+        if (rail == null) c.drawRect(0, 0, w, header, fill);
         if (scroll > 0) c.drawRect(0, header, w, header + 10 * dp, fade);
 
         float x = pad;

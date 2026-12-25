@@ -49,6 +49,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
             PC = "pcgames", CONNECT = "connect";
     /** Margen para que el sistema reciba el estado de la actividad antes de terminar el proceso. */
     private static final long EXIT_DELAY = 2500;
+    /** Juegos bajo cada tarjeta del inicio. */
+    private static final int ROW = 15;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     /** Un solo hilo para escaneos y red, que desaparece cuando no hay nada que hacer. */
@@ -236,19 +238,20 @@ public final class MainActivity extends Activity implements Shelf.Host {
                     if (g.last > 0) recent.add(g);
                 }
         recent.sort(Comparator.comparingLong((Game g) -> -g.last));
-        List<Section> s = new ArrayList<>();
-        // Una sola fila de recientes.
-        float dp = getResources().getDisplayMetrics().density;
-        int row = Math.max(3, (int) (getResources().getDisplayMetrics().widthPixels / dp / new int[]{98, 122, 154}[prefs.getInt("size", 1)]));
-        if (!recent.isEmpty())
-            s.add(new Section("Seguir jugando", Shelf.COVER, items(recent.subList(0, Math.min(row, recent.size())))));
-
         List<Item> tiles = new ArrayList<>();
+        // La primera tarjeta es el último juego; debajo, los anteriores.
+        if (!recent.isEmpty()) {
+            Game g = recent.get(0);
+            Item i = new Item(Shelf.FOLDER, g, g.title(), "Seguir jugando  ·  " + place(g), image(g), Look.color(system(g)));
+            if (i.img == null) i = new Item(Shelf.FOLDER, g, i.title, i.sub, "art:" + system(g), i.color);
+            i.row = row(recent.subList(1, recent.size()));
+            tiles.add(i);
+        }
         List<Game> favs = favs();
         if (!favs.isEmpty()) tiles.add(tile(FAVS, "Favoritos", favs, "fav"));
         if (showPc()) {
             List<Game> l = pcGames();
-            tiles.add(l.isEmpty() ? new Item(Shelf.FOLDER, PC, "PC", "GameNative", "art:" + PC, Look.color(PC)) : tile(PC, "PC", l, PC));
+            tiles.add(l.isEmpty() ? new Item(Shelf.FOLDER, PC, "PC", "Conecta GameNative", "art:" + PC, Look.color(PC)) : tile(PC, "PC", l, PC));
         }
         boolean any = false;
         for (Folder f : lib.folders) {
@@ -257,24 +260,43 @@ public final class MainActivity extends Activity implements Shelf.Host {
             List<Game> l = f.own();
             if (!f.hidden && !l.isEmpty()) tiles.add(tile(f, f.name, l, f.system));
         }
-        if (!any) tiles.add(new Item(Shelf.FOLDER, ADD, "Añadir carpeta de ROMs", "Empieza por aquí", "art:add", Look.color(ADD)));
+        if (!any) tiles.add(0, new Item(Shelf.FOLDER, ADD, "Añadir carpeta de ROMs", "Empieza por aquí", "art:add", Look.color(ADD)));
         Folder a = lib.find(Library.ANDROID);
         if (a != null && !a.hidden && !a.visible().isEmpty()) tiles.add(tile(a, a.name, a.visible(), "android"));
         tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", "art:apps", Look.color("apps")));
-        s.add(new Section(recent.isEmpty() ? null : "Carpetas", Shelf.FOLDER, tiles));
-        shelf.show("Solid", total == 0 ? "" : total + " juegos", true, s, null, sel,
-                "A", "Abrir", "Y", "Opciones", "START", "Menú");
+        shelf.showHome("Solid", total == 0 ? "" : total + " juegos", tiles, sel,
+                "A", "Abrir", "ABAJO", "Juegos", "Y", "Opciones", "START", "Menú");
+    }
+
+    private static String system(Game g) {
+        return Catalog.pc(g) ? PC : g.folder.system;
+    }
+
+    private static String place(Game g) {
+        return Catalog.pc(g) ? "PC" : g.folder.name;
+    }
+
+    private static String image(Game g) {
+        return g.cover != null ? g.cover : g.folder.android() ? "app:" + g.id : null;
+    }
+
+    /** Fila de juegos bajo una tarjeta: primero lo último jugado. Para verlos todos está la carpeta. */
+    private static List<Item> row(List<Game> games) {
+        List<Game> l = new ArrayList<>(games);
+        l.sort(Comparator.comparingLong((Game g) -> -g.last));
+        return items(l.subList(0, Math.min(ROW, l.size())));
     }
 
     private static Item tile(Object data, String name, List<Game> l, String system) {
-        return new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", "art:" + system, Look.color(system));
+        Item i = new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", "art:" + system, Look.color(system));
+        i.row = row(l);
+        return i;
     }
 
     private static List<Item> items(List<Game> l) {
         List<Item> out = new ArrayList<>(l.size());
         for (Game g : l) {
-            String img = g.cover != null ? g.cover : g.folder.android() ? "app:" + g.id : null;
-            Item i = new Item(Shelf.COVER, g, g.title(), null, img, Look.color(g.folder.system));
+            Item i = new Item(Shelf.COVER, g, g.title(), place(g), image(g), Look.color(system(g)));
             i.fav = g.is(Library.FAV);
             out.add(i);
         }

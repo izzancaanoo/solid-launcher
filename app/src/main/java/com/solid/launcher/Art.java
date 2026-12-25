@@ -77,9 +77,7 @@ final class Art {
     // ---- Piezas ----
 
     private static int mix(int a, int b, float t) {
-        return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t),
-                (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t),
-                (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
+        return Shelf.mix(a, b, t);
     }
 
     /** Volumen: luz arriba, sombra abajo. */
@@ -503,7 +501,7 @@ final class Art {
         for (int i = 0; i < 10; i++) {
             double a = Math.PI * i / 5 - Math.PI / 2;
             float r = i % 2 == 0 ? 33 : 15.5f;
-            float x = 64 + (float) Math.cos(a) * r, y = 41 + (float) Math.sin(a) * r;
+            float x = 55 + (float) Math.cos(a) * r, y = 41 + (float) Math.sin(a) * r;
             if (i == 0) s.moveTo(x, y);
             else s.lineTo(x, y);
         }
@@ -517,13 +515,13 @@ final class Art {
 
     private void grid() {
         int[] col = {0xFFFF5470, 0xFFFFC53D, 0xFF3DDC84, 0xFF58B4F0, 0xFF7A6BFF, 0xFFFF8A3D, 0xFF3EC6F0, 0xFFE4E6EC, 0xFFB45CFF};
-        for (int i = 0; i < 9; i++) box(37 + i % 3 * 24, 3 + i / 3 * 24, 20, 20, 6, col[i]);
+        for (int i = 0; i < 9; i++) box(21 + i % 3 * 24, 3 + i / 3 * 24, 20, 20, 6, col[i]);
     }
 
     private void folder() {
-        bar(22, 8, 34, 20, 5, mix(accent, Color.BLACK, .35f));
-        box(22, 16, 72, 56, 7, accent);
-        bar(55.5f, 31, 5, 26, 2.5f, Color.WHITE);
-        bar(45, 41.5f, 26, 5, 2.5f, Color.WHITE);
+        bar(19, 8, 34, 20, 5, mix(accent, Color.BLACK, .35f));
+        box(19, 16, 72, 56, 7, accent);
+        bar(52.5f, 31, 5, 26, 2.5f, Color.WHITE);
+        bar(42, 41.5f, 26, 5, 2.5f, Color.WHITE);
     }
 }
