@@ -187,11 +187,18 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         focusable(top);
     }
 
-    /** Sin foco sigue recibiendo toques, pero el mando y el teclado van a la otra pantalla. */
+    /**
+     * Sin foco sigue recibiendo toques, pero el mando va a la otra pantalla. ALT_FOCUSABLE_IM es imprescindible: la Thor
+     * muestra aquí el teclado de las apps de arriba, y solo lo pinta si la ventana de debajo lo admite. Con
+     * NOT_FOCUSABLE a secas, Android lo da por abierto pero no se ve.
+     */
+    private static final int NO_FOCUS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
+
     private void focusable(boolean on) {
         focused = on;
-        if (on) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        if (on) getWindow().clearFlags(NO_FOCUS);
+        else getWindow().addFlags(NO_FOCUS);
     }
 
     @Override
@@ -314,7 +321,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
 
     private void show(Dialog s) {
         sheet = s;
-        if (!focused) s.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        if (!focused) s.getWindow().addFlags(NO_FOCUS);
         s.show();
     }
 
