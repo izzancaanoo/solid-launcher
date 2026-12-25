@@ -36,7 +36,7 @@ final class Shelf extends View {
         final String title, sub, img;
         final int color;
         boolean fav;
-        /** Juegos que se ven debajo en el inicio. */
+        /** Juegos que se ven encima en el inicio. */
         List<Item> row = List.of();
         private String fit;
         private float fitW;

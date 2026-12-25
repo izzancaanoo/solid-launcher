@@ -49,7 +49,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             PC = "pcgames", CONNECT = "connect";
     /** Margen para que el sistema reciba el estado de la actividad antes de terminar el proceso. */
     private static final long EXIT_DELAY = 2500;
-    /** Juegos bajo cada tarjeta del inicio. */
+    /** Juegos sobre cada tarjeta del inicio. */
     private static final int ROW = 15;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -239,7 +239,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 }
         recent.sort(Comparator.comparingLong((Game g) -> -g.last));
         List<Item> tiles = new ArrayList<>();
-        // La primera tarjeta es el último juego; debajo, los anteriores.
+        // La primera tarjeta es el último juego; encima, los anteriores.
         if (!recent.isEmpty()) {
             Game g = recent.get(0);
             Item i = new Item(Shelf.FOLDER, g, g.title(), "Seguir jugando  ·  " + place(g), image(g), Look.color(system(g)));
@@ -265,7 +265,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (a != null && !a.hidden && !a.visible().isEmpty()) tiles.add(tile(a, a.name, a.visible(), "android"));
         tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", "art:apps", Look.color("apps")));
         shelf.showHome("Solid", total == 0 ? "" : total + " juegos", tiles, sel,
-                "A", "Abrir", "ABAJO", "Juegos", "Y", "Opciones", "START", "Menú");
+                "A", "Abrir", "ARRIBA", "Juegos", "Y", "Opciones", "START", "Menú");
     }
 
     private static String system(Game g) {
@@ -280,7 +280,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         return g.cover != null ? g.cover : g.folder.android() ? "app:" + g.id : null;
     }
 
-    /** Fila de juegos bajo una tarjeta: primero lo último jugado. Para verlos todos está la carpeta. */
+    /** Fila de juegos de una tarjeta: primero lo último jugado. Para verlos todos está la carpeta. */
     private static List<Item> row(List<Game> games) {
         List<Game> l = new ArrayList<>(games);
         l.sort(Comparator.comparingLong((Game g) -> -g.last));

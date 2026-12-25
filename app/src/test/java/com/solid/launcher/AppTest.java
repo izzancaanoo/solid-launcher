@@ -344,16 +344,16 @@ public class AppTest {
         assertTrue(home.current().data instanceof Library.Folder);
         for (int i = 0; i < 4; i++) shot("2_inicio_carpeta");
         Library.Folder at = (Library.Folder) home.current().data;
-        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_UP);
         assertTrue("sus juegos", home.current().data instanceof Library.Game g && g.folder == at);
         for (int i = 0; i < 4; i++) shot("2_inicio_juego");
-        press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
+        press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
         assertSame(first, home.current().data);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals("da la vuelta", "apps", home.current().data);
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         // Táctil: arrastrar pasa tarjetas; tocar una lateral la elige sin abrirla.
-        float y = home.getHeight() * .35f, x = home.getWidth() / 2f;
+        float y = home.getHeight() * .72f, x = home.getWidth() / 2f;
         long t0 = android.os.SystemClock.uptimeMillis();
         home.onTouchEvent(android.view.MotionEvent.obtain(t0, t0, 0, x, y, 0));
         for (int i = 1; i <= 6; i++) home.onTouchEvent(android.view.MotionEvent.obtain(t0, t0 + i * 60, 2, x - i * 50, y, 0));

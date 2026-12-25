@@ -4,7 +4,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -15,12 +14,10 @@ import com.solid.launcher.Shelf.Item;
 import java.util.List;
 
 /**
- * Inicio al estilo de una consola: un carrusel con la tarjeta elegida en grande y, debajo, sus juegos.
+ * Inicio al estilo de una consola: abajo, un carrusel con la tarjeta elegida en grande; encima, sus juegos.
  * Dibuja sobre {@link Shelf} y, como ella, solo pide frames mientras algo se mueve.
  */
 final class Rail {
-    private static final long FADE = 280;
-
     private final Shelf v;
     private final float dp;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,14 +27,11 @@ final class Rail {
     private int sel;
     /** Posición animada: persigue a sel. */
     private float pos;
-    /** Juego elegido en la fila de abajo, o -1 si el foco está en el carrusel. */
+    /** Juego elegido en la fila de arriba, o -1 si el foco está en el carrusel. */
     private int game = -1;
     private float rowScroll, focus;
     private boolean dragging, dragRow;
     private long frame;
-
-    private String back, oldBack;
-    private long backAt;
 
     // Medidas
     private float w, h, big, small, gap, railY, textY, rowY, coverW, coverH, rowGap;
@@ -70,10 +64,10 @@ final class Rail {
         big = Math.min(176 * dp, room * .455f);
         small = big * .62f;
         gap = 16 * dp;
-        railY = top + 10 * dp + big / 2;
-        textY = railY + big / 2 + 34 * dp;
-        rowY = textY + 38 * dp;
-        coverH = Math.max(60 * dp, h - rowY - 48 * dp);
+        railY = h - 42 * dp - big / 2;
+        textY = railY - big / 2 - 37 * dp;
+        rowY = top + 14 * dp;
+        coverH = Math.max(60 * dp, textY - 40 * dp - rowY);
         coverW = coverH * 2 / 3;
         rowGap = 12 * dp;
         rowScroll = rowTarget();
@@ -122,10 +116,10 @@ final class Rail {
                 if (game < 0) select(sel + 1);
                 else if (game < n - 1) game++;
             }
-            case KeyEvent.KEYCODE_DPAD_DOWN -> {
+            case KeyEvent.KEYCODE_DPAD_UP -> {
                 if (game < 0 && n > 0) game = 0;
             }
-            case KeyEvent.KEYCODE_DPAD_UP -> game = -1;
+            case KeyEvent.KEYCODE_DPAD_DOWN -> game = -1;
         }
         v.postInvalidateOnAnimation();
     }
@@ -133,7 +127,7 @@ final class Rail {
     // ---- Táctil ----
 
     void down(float y) {
-        dragRow = y > rowY - 12 * dp;
+        dragRow = y < rowY + coverH + 12 * dp;
     }
 
     void drag(float dx) {
@@ -163,10 +157,10 @@ final class Rail {
 
     /** Lo que hay bajo el dedo: una tarjeta lateral solo se elige; la central y los juegos se devuelven. */
     Item hit(float x, float y) {
-        if (y > rowY - 8 * dp) {
+        if (y < rowY + coverH + 8 * dp) {
             List<Item> row = tile().row;
             int i = (int) Math.floor((x - rowX()) / (coverW + rowGap));
-            if (i < 0 || i >= row.size() || y > rowY + coverH + 8 * dp) return null;
+            if (i < 0 || i >= row.size() || y < rowY - 8 * dp) return null;
             game = i;
             return row.get(i);
         }
@@ -229,7 +223,6 @@ final class Rail {
         focus = ease(focus, focusTo, dt, .01f);
         if (!dragging && pos != sel || rowScroll != rowTo || focus != focusTo) v.postInvalidateOnAnimation();
 
-        backdrop(c, now);
         // De fuera a dentro, para que la central quede encima.
         int near = Math.round(pos);
         for (int a = 5; a >= 0; a--)
@@ -245,7 +238,7 @@ final class Rail {
         if (alpha <= .02f) return;
         Item t = tiles.get(index(near));
         boolean moving = alpha < 1;
-        if (moving) c.saveLayerAlpha(0, textY - 30 * dp, w, h, (int) (alpha * 255));
+        if (moving) c.saveLayerAlpha(0, 60 * dp, w, textY + 26 * dp, (int) (alpha * 255));
         c.save();
         c.translate(-off * 90 * dp, 0);
         Item show = game >= 0 && game < t.row.size() ? t.row.get(game) : t;
@@ -316,62 +309,5 @@ final class Rail {
                 }
                 c.restore();
             }
-    }
-
-    /** Ambiente: el color de la tarjeta y su carátula muy desenfocada, que se apagan hasta el negro. */
-    private void backdrop(Canvas c, long now) {
-        int a = (int) Math.floor(pos);
-        boolean edge = !loop() && (a < 0 || a + 1 >= tiles.size());
-        int color = edge ? tile().color : Shelf.mix(tiles.get(index(a)).color, tiles.get(index(a + 1)).color, pos - a);
-
-        Item cur = current();
-        String key = cover(cur.img);
-        if (key == null) for (Item i : tile().row) if (key == null) key = cover(i.img);
-        if (key == null ? back != null : !key.equals(back)) {
-            oldBack = back;
-            back = key;
-            backAt = now;
-        }
-        float t = Math.min(1, (now - backAt) / (float) FADE);
-        if (t < 1) {
-            blur(c, oldBack, 1 - t);
-            v.postInvalidateOnAnimation();
-        }
-        blur(c, back, t);
-
-        float rad = w * .5f;
-        c.save();
-        c.scale(1, .62f, w / 2, railY);
-        fill.setColor(Color.BLACK);
-        fill.setShader(new RadialGradient(w / 2, railY, rad, 0x66000000 | color & 0xFFFFFF, color & 0xFFFFFF, Shader.TileMode.CLAMP));
-        c.drawCircle(w / 2, railY, rad, fill);
-        c.restore();
-        // Hacia abajo y a los lados, negro puro: en OLED son píxeles apagados.
-        fill.setColor(Color.BLACK);
-        fill.setShader(new LinearGradient(0, railY - big * .3f, 0, textY + 4 * dp, 0, Color.BLACK, Shader.TileMode.CLAMP));
-        c.drawRect(0, railY - big * .3f, w, h, fill);
-        fill.setColor(Color.BLACK);
-        fill.setShader(new LinearGradient(0, 0, w, 0, new int[]{Color.BLACK, 0, 0, Color.BLACK}, new float[]{0, .3f, .7f, 1},
-                Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, w, textY + 4 * dp, fill);
-        fill.setShader(null);
-    }
-
-    private static String cover(String img) {
-        return img == null || img.startsWith("app:") || img.startsWith("art:") ? null : img;
-    }
-
-    /** 9 píxeles de ancho estirados a toda la pantalla: un desenfoque que no cuesta memoria. */
-    private void blur(Canvas c, String key, float alpha) {
-        Covers.Img img = key == null ? null : v.covers.get(key, 9);
-        if (img == null) return;
-        float bottom = textY + 4 * dp, k = Math.max(w / img.w, bottom / img.h);
-        c.save();
-        c.clipRect(0, 0, w, bottom);
-        c.translate((w - img.w * k) / 2, (bottom - img.h * k) / 2);
-        c.scale(k, k);
-        img.paint.setAlpha((int) (alpha * 95));
-        c.drawRect(0, 0, img.w, img.h, img.paint);
-        c.restore();
     }
 }
