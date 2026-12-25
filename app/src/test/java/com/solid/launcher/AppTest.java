@@ -353,8 +353,7 @@ public class AppTest {
         press(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
         assertSame(first, home.current().data);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
-        assertEquals("da la vuelta", "apps", home.current().data);
-        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertSame("se acaba, no da la vuelta", first, home.current().data);
         // Táctil: arrastrar pasa tarjetas; tocar una lateral la elige sin abrirla.
         float y = home.getHeight() * .72f, x = home.getWidth() / 2f;
         long t0 = android.os.SystemClock.uptimeMillis();
@@ -497,6 +496,54 @@ public class AppTest {
         shot("7_pantalla_inferior");
     }
 
+    private List<Object> homeOrder() throws Exception {
+        List<Object> l = new ArrayList<>();
+        for (Shelf.Item i : ((Shelf) field("shelf")).railItems()) l.add(i.data);
+        return l;
+    }
+
+    @Test public void ordenarCarpetas() throws Exception {
+        launch();
+        addRoot();
+        call("go", "home");
+        Shelf s = (Shelf) field("shelf");
+        List<Object> before = homeOrder();
+        assertTrue(before.size() > 5);
+        // A mano: la primera, dos puestos a la derecha.
+        call("startMove", Object.class, before.get(0));
+        press(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_DPAD_RIGHT);
+        shot("12_ordenar");
+        press(KeyEvent.KEYCODE_BUTTON_A);
+        assertEquals("home", field("screen"));
+        assertEquals(false, field("moving"));
+        List<Object> want = new ArrayList<>(before);
+        want.add(2, want.remove(0));
+        assertEquals(want, homeOrder());
+        assertSame("sigue elegida", before.get(0), s.current().data);
+        // L1/R1 siguen el mismo orden, y se conserva al reiniciar.
+        call("go", "home");
+        ctl.pause().stop().destroy();
+        launch();
+        List<String> ids = new ArrayList<>(), again = new ArrayList<>();
+        for (Object o : want) ids.add(o instanceof Library.Folder f ? f.id : (String) o);
+        call("go", "home");
+        for (Object o : homeOrder()) again.add(o instanceof Library.Folder f ? f.id : (String) o);
+        assertEquals(ids, again);
+        press(KeyEvent.KEYCODE_BUTTON_R1);
+        assertEquals(ids.get(0), field("screen"));
+        // Una carpeta oculta que vuelve aparece en su sitio; una nueva, junto a su vecina de siempre.
+        android.content.SharedPreferences p = act.getSharedPreferences("solid", 0);
+        p.edit().putString("order", p.getString("order", "").replace(ids.get(1) + "\n", "")).commit();
+        call("go", "home");
+        assertEquals(ids.size(), homeOrder().size());
+        java.lang.reflect.Method by = MainActivity.class.getDeclaredMethod("orderBy", java.util.Comparator.class);
+        by.setAccessible(true);
+        by.invoke(act, java.util.Comparator.comparing((Shelf.Item i) -> i.title).reversed());
+        List<Shelf.Item> l = ((Shelf) field("shelf")).railItems();
+        assertEquals("apps", l.get(l.size() - 1).data);
+        for (int i = 1; i < l.size() - 1; i++) assertTrue(l.get(i - 1).title.compareTo(l.get(i).title) >= 0);
+    }
+
     @Test public void bibliotecaGrande() throws Exception {
         for (int i = 0; i < 3000; i++) Storage.FILES.add(0, ROOT + "/gba/Juego " + i + " (Europe).gba");
         launch();
@@ -513,9 +560,8 @@ public class AppTest {
         Shelf s = (Shelf) field("shelf");
         assertEquals("sin más letras, al final", 2999, s.selected());
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        assertEquals("del último al primero", 0, s.selected());
-        press(KeyEvent.KEYCODE_DPAD_LEFT);
-        assertEquals("del primero al último", 2999, s.selected());
+        assertEquals("se acaba", 2999, s.selected());
+        shot("8_final");
         press(KeyEvent.KEYCODE_BUTTON_L2);
         assertEquals("letra", 0, s.selected());
         for (int i = 0; i < 4; i++) shot("8_grande");

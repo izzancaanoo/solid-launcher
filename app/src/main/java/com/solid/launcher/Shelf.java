@@ -196,6 +196,15 @@ final class Shelf extends View {
         rail.layout(getWidth(), getHeight(), sizeMode);
     }
 
+    /** Modo de ordenar: mover la selección mueve la tarjeta, salvo las primeras. */
+    void setMoving(boolean on, int fixed) {
+        if (rail != null) rail.setMoving(on, fixed);
+    }
+
+    List<Item> railItems() {
+        return rail == null ? List.of() : rail.items();
+    }
+
     static int mix(int a, int b, float t) {
         return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t),
                 (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t),

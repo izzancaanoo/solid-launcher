@@ -69,6 +69,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
     private int homeSel;
     private String query = "";
     private boolean started, launched;
+    /** Se están ordenando las carpetas a mano. */
+    private boolean moving;
 
     // Selector de carátulas
     private Game picking;
@@ -137,6 +139,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
     protected void onStop() {
         super.onStop();
         started = false;
+        endMove();
         unregisterReceiver(tick);
         if (picking != null) endPick();
         savePlace();
@@ -185,6 +188,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
 
     private void go(String s, int sel) {
         if (picking != null) endPick();
+        endMove();
         if (HOME.equals(screen) && !HOME.equals(s)) homeSel = shelf.selected();
         screen = s;
         render(sel);
@@ -198,7 +202,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private void render(int sel) {
-        if (picking != null) return;
+        if (picking != null || moving) return;
         switch (screen) {
             case HOME -> home(sel);
             case APPS -> apps(sel);
@@ -227,14 +231,16 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private void home(int sel) {
-        List<Game> recent = new ArrayList<>();
         int total = 0;
-        for (Folder f : lib.folders)
-            for (Game g : f.games)
-                if (g.visible()) {
-                    if (!f.android()) total++;
-                    if (g.last > 0) recent.add(g);
-                }
+        for (Folder f : lib.folders) if (!f.android()) total += f.visible().size();
+        shelf.showRail(HOME, "Solid", total == 0 ? "" : total + " juegos", true, tiles(), sel,
+                "A", "Abrir", "Y", "Opciones", "START", "Menú");
+    }
+
+    /** Las tarjetas del inicio, en el orden elegido. */
+    private List<Item> tiles() {
+        List<Game> recent = new ArrayList<>();
+        for (Folder f : lib.folders) for (Game g : f.games) if (g.visible() && g.last > 0) recent.add(g);
         recent.sort(Comparator.comparingLong((Game g) -> -g.last));
         List<Item> tiles = new ArrayList<>();
         // La primera tarjeta es el último juego.
@@ -261,8 +267,82 @@ public final class MainActivity extends Activity implements Shelf.Host {
         Folder a = lib.find(Library.ANDROID);
         if (a != null && !a.hidden && !a.visible().isEmpty()) tiles.add(tile(a, a.name, a.visible(), "android"));
         tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", "art:apps", Look.color("apps")));
-        shelf.showRail(HOME, "Solid", total == 0 ? "" : total + " juegos", true, tiles, sel,
-                "A", "Abrir", "Y", "Opciones", "START", "Menú");
+        return arrange(tiles);
+    }
+
+    // ---- Orden de las carpetas ----
+
+    /** Identificador con el que se guarda la posición de una tarjeta; null si va siempre al principio. */
+    private static String place(Item i) {
+        return i.data instanceof Folder f ? f.id : i.data instanceof Game || ADD.equals(i.data) ? null : (String) i.data;
+    }
+
+    private static int fixed(List<Item> l) {
+        int n = 0;
+        while (n < l.size() && place(l.get(n)) == null) n++;
+        return n;
+    }
+
+    private List<Item> arrange(List<Item> tiles) {
+        String saved = prefs.getString("order", "");
+        if (saved.isEmpty()) return tiles;
+        List<String> order = List.of(saved.split("\n"));
+        List<Item> out = new ArrayList<>();
+        for (Item i : tiles) if (place(i) == null || order.contains(place(i))) out.add(i);
+        out.sort(Comparator.comparingInt(i -> place(i) == null ? -1 : order.indexOf(place(i))));
+        // Lo que ha aparecido después de ordenar se queda detrás de la que le precede normalmente.
+        for (int i = 0; i < tiles.size(); i++)
+            if (!out.contains(tiles.get(i))) out.add(i == 0 ? 0 : out.indexOf(tiles.get(i - 1)) + 1, tiles.get(i));
+        return out;
+    }
+
+    private void saveOrder(List<Item> l) {
+        StringBuilder b = new StringBuilder();
+        for (Item i : l) if (place(i) != null) b.append(b.length() == 0 ? "" : "\n").append(place(i));
+        prefs.edit().putString("order", b.toString()).apply();
+    }
+
+    private void orderMenu() {
+        new Sheet(this, "Ordenar carpetas")
+                .row("Moverlas a mano", null, () -> startMove(null))
+                .row("Por nombre", null, () -> orderBy(Comparator.comparing((Item i) -> i.title, String.CASE_INSENSITIVE_ORDER)))
+                .row("Por número de juegos", null, () -> orderBy(Comparator.comparingInt((Item i) -> -size(i))))
+                .row("Orden original", null, () -> {
+                    prefs.edit().remove("order").apply();
+                    go(HOME, 0);
+                })
+                .show();
+    }
+
+    private int size(Item i) {
+        return i.data instanceof Folder f ? f.own().size() : PC.equals(i.data) ? pcGames().size() : favs().size();
+    }
+
+    /** Aplicaciones no es una carpeta de juegos: se queda al final. */
+    private void orderBy(Comparator<Item> by) {
+        List<Item> l = tiles();
+        l.removeIf(i -> place(i) == null);
+        l.sort(Comparator.comparing((Item i) -> APPS.equals(i.data)).thenComparing(by));
+        saveOrder(l);
+        go(HOME, 0);
+    }
+
+    /** Coge una tarjeta del inicio para llevarla a otro sitio; sin ella, la que esté elegida. */
+    private void startMove(Object data) {
+        if (!HOME.equals(screen)) go(HOME, homeSel);
+        List<Item> l = tiles();
+        int sel = shelf.selected();
+        for (int i = 0; i < l.size(); i++) if (l.get(i).data.equals(data)) sel = i;
+        moving = true;
+        shelf.showRail("move", "Ordenar", "Mueve la carpeta y tócala para dejarla", true, l, sel, "◀ ▶", "Mover", "A", "Dejar aquí");
+        shelf.setMoving(true, fixed(l));
+    }
+
+    private void endMove() {
+        if (!moving) return;
+        moving = false;
+        saveOrder(shelf.railItems());
+        render();
     }
 
     private static String system(Game g) {
@@ -327,6 +407,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Sheet.key(e.getKeyCode());
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, first = down && e.getRepeatCount() == 0;
+        if (moving && (k >= KeyEvent.KEYCODE_BUTTON_A && k <= KeyEvent.KEYCODE_BUTTON_MODE || k == KeyEvent.KEYCODE_MENU
+                || k == KeyEvent.KEYCODE_SEARCH)) return true; // Hasta dejarla, solo mover, A y B.
         switch (k) {
             case KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (down) shelf.move(k);
@@ -373,12 +455,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             return;
         }
         List<String> l = new ArrayList<>();
-        if (!favs().isEmpty()) l.add(FAVS);
-        if (showPc()) l.add(PC);
-        for (Folder f : lib.folders) if (!f.hidden && !f.android() && !f.own().isEmpty()) l.add(f.id);
-        Folder a = lib.find(Library.ANDROID);
-        if (a != null && !a.hidden && !a.visible().isEmpty()) l.add(a.id);
-        l.add(APPS);
+        for (Item i : tiles()) if (place(i) != null) l.add(place(i));
         int i = l.indexOf(screen);
         go(l.get(i < 0 ? (dir > 0 ? 0 : l.size() - 1) : (i + dir + l.size()) % l.size()), 0);
     }
@@ -388,11 +465,16 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (picking != null) {
             endPick();
             render(pickReturn);
-        } else if (!HOME.equals(screen)) go(HOME, homeSel);
+        } else if (moving) endMove();
+        else if (!HOME.equals(screen)) go(HOME, homeSel);
     }
 
     @Override
     public void open(Item i) {
+        if (moving) {
+            endMove();
+            return;
+        }
         Object d = i.data;
         if (d instanceof Folder f) go(f.id, 0);
         else if (d instanceof Game g) play(g);
@@ -407,6 +489,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
 
     @Override
     public void options(Item i) {
+        if (moving) return;
         Object d = i.data;
         if (d instanceof Game g) gameMenu(g);
         else if (d instanceof Folder f) folderMenu(f);
@@ -531,6 +614,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             save();
             render();
         }));
+        s.row("Mover en el inicio", null, () -> startMove(f));
         if (!f.android()) s.row("Volver a escanear", null, () -> rescan(List.of(f)));
         int hidden = 0;
         for (Game g : f.games) if (g.is(Library.HIDDEN) && !g.is(Library.MISSING)) hidden++;
@@ -581,11 +665,13 @@ public final class MainActivity extends Activity implements Shelf.Host {
             pickMenu();
             return;
         }
+        endMove();
         Folder cur = lib.find(screen);
         Sheet s = new Sheet(this, "Menú");
         if (PC.equals(screen)) s.row("Opciones de PC", null, this::pcMenu);
         if (cur != null) s.row("Opciones de " + cur.name, null, () -> folderMenu(cur));
         s.row("Buscar juego", "SELECT", this::search);
+        s.row("Ordenar carpetas", null, this::orderMenu);
         s.row("Añadir carpeta", null, this::pickFolder);
         s.row("Volver a escanear todo", null, () -> {
             rescan(romFolders());
@@ -1009,6 +1095,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (!l.isEmpty()) s.row("Descargar carátulas que faltan", null, () -> downloadCovers(l));
         List<Folder> scan = romFolders();
         scan.removeIf(f -> !Catalog.pc(f));
+        s.row("Mover en el inicio", null, () -> startMove(PC));
         if (!scan.isEmpty()) s.row("Volver a escanear", null, () -> rescan(scan));
         s.row("Ocultar carpeta", null, () -> {
             prefs.edit().putBoolean("pcHidden", true).apply();

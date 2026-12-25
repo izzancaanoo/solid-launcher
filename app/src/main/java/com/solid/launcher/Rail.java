@@ -11,12 +11,13 @@ import android.view.KeyEvent;
 
 import com.solid.launcher.Shelf.Item;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Carrusel al estilo de una consola, para el inicio y para los juegos de cada carpeta: la tarjeta elegida, en grande,
- * a la izquierda, y las demás apoyadas en la misma línea hacia la derecha. Si llenan la pantalla, da la vuelta sin fin;
- * si caben todas, se quedan quietas y lo que se mueve es la selección.
+ * a la izquierda, y las demás apoyadas en la misma línea hacia la derecha. Si caben todas, se quedan
+ * quietas y lo que se mueve es la selección.
  * Dibuja sobre {@link Shelf} y, como ella, solo pide frames mientras algo se mueve.
  */
 final class Rail {
@@ -30,11 +31,15 @@ final class Rail {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private List<Item> tiles;
-    /** Posición elegida; si da la vuelta crece sin límite y se reduce con {@link #index}. */
     private int sel;
     /** Posición animada: persigue a sel. */
     private float pos;
     private boolean dragging;
+    /** Al ordenar, elegir otra posición lleva allí la tarjeta. Las primeras {@link #fixed} no se tocan. */
+    private boolean moving;
+    private int fixed;
+    /** Lo que les falta a las demás para llegar a su sitio tras mover una, en tarjetas. */
+    private float slide;
     private long frame;
 
     // Medidas: alto y ancho de la tarjeta grande, y ancho de las pequeñas.
@@ -44,7 +49,7 @@ final class Rail {
         this.v = v;
         this.dp = dp;
         this.key = key;
-        this.tiles = tiles;
+        this.tiles = new ArrayList<>(tiles);
         line.setStyle(Paint.Style.STROKE);
         sel = clamp(selected);
         pos = sel;
@@ -53,9 +58,9 @@ final class Rail {
     /** Contenido nuevo (un escaneo, una carátula) sin perder el sitio. */
     void update(List<Item> l) {
         Object was = current().data;
-        int i = selected();
+        int i = sel;
         for (int k = 0; k < l.size(); k++) if (l.get(k).data.equals(was)) i = k;
-        tiles = l;
+        tiles = new ArrayList<>(l);
         sel = clamp(i);
         pos = sel;
     }
@@ -79,13 +84,22 @@ final class Rail {
         return Math.max(0, Math.min(i, tiles.size() - 1));
     }
 
-    private int index(int k) {
-        return Math.floorMod(k, tiles.size());
+    private boolean fits() {
+        return tiles.size() * (smallW + gap) - gap + bigW - smallW <= w - 2 * left;
     }
 
-    /** Hay tarjetas de sobra para no repetir ninguna en pantalla. */
-    private boolean loop() {
-        return tiles.size() * (smallW + gap) + bigW > w + 2 * smallW;
+    void setMoving(boolean on, int fixed) {
+        moving = on;
+        this.fixed = fixed;
+        if (on && sel < fixed) {
+            sel = clamp(fixed);
+            pos = sel;
+        }
+        v.invalidate();
+    }
+
+    List<Item> items() {
+        return tiles;
     }
 
     int count() {
@@ -97,47 +111,47 @@ final class Rail {
     }
 
     int selected() {
-        return index(sel);
+        return sel;
     }
 
     Item current() {
-        return tiles.get(index(sel));
+        return tiles.get(sel);
     }
 
     void select(int i) {
-        pos -= sel - index(sel);
-        go(clamp(i));
-    }
-
-    private void go(int k) {
-        sel = loop() ? k : clamp(k);
+        int k = clamp(i);
+        if (moving) {
+            k = Math.max(k, fixed);
+            tiles.add(k, tiles.remove(sel));
+            slide = fits() ? 0 : Math.max(-JUMP, Math.min(k - sel, JUMP));
+            pos = k;
+        }
+        sel = k;
         pos = Math.max(sel - JUMP, Math.min(pos, sel + JUMP));
         v.postInvalidateOnAnimation();
     }
 
-    /** Al pasarse de un extremo se sigue por el otro. */
     void move(int k) {
-        if (k == KeyEvent.KEYCODE_DPAD_LEFT) go(loop() ? sel - 1 : index(sel - 1));
-        if (k == KeyEvent.KEYCODE_DPAD_RIGHT) go(loop() ? sel + 1 : index(sel + 1));
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT) select(sel - 1);
+        if (k == KeyEvent.KEYCODE_DPAD_RIGHT) select(sel + 1);
     }
 
     // ---- Táctil ----
 
     void drag(float dx) {
         dragging = true;
-        pos += dx / (smallW + gap);
-        if (!loop()) pos = Math.max(-.3f, Math.min(pos, tiles.size() - .7f));
+        pos = Math.max(-.3f, Math.min(pos + dx / (smallW + gap), tiles.size() - .7f));
         v.invalidate();
     }
 
     void fling(float vx) {
         dragging = false;
-        go(Math.round(pos - vx * .16f / (smallW + gap)));
+        select(Math.round(pos - vx * .16f / (smallW + gap)));
     }
 
     /** Se levanta el dedo: encaja en la tarjeta más cercana. */
     void release() {
-        if (dragging) go(Math.round(pos));
+        if (dragging) select(Math.round(pos));
         dragging = false;
     }
 
@@ -147,7 +161,7 @@ final class Rail {
             float l = x(k), s = scale(k);
             if (x < l || x > l + bigW * s || y > base || y < base - bigH * s) continue;
             if (k == sel) return current();
-            go(k);
+            select(k);
             return null;
         }
         return null;
@@ -161,23 +175,20 @@ final class Rail {
 
     /** Borde izquierdo. */
     private float x(int k) {
-        float step = smallW + gap, total = tiles.size() * step - gap + bigW - smallW;
-        float scroll = loop() ? pos * step : Math.min(pos * step, Math.max(0, total - (w - 2 * left)));
+        float step = smallW + gap, scroll = fits() ? 0 : (pos - (k == sel ? 0 : slide)) * step;
         return left + k * step + (bigW - smallW) * Math.max(0, Math.min(k - pos, 1)) - scroll;
     }
 
     private int first() {
-        int k = (int) Math.floor(pos) - (loop() ? 2 : span());
-        return loop() ? k : Math.max(0, k);
+        return Math.max(0, (int) pos - span());
     }
 
     private int last() {
-        int k = (int) Math.floor(pos) + span();
-        return loop() ? k : Math.min(tiles.size() - 1, k);
+        return Math.min(tiles.size() - 1, (int) pos + span());
     }
 
     private int span() {
-        return (int) (w / (smallW + gap)) + 2;
+        return (int) (w / (smallW + gap)) + 2 + JUMP;
     }
 
     // ---- Dibujo ----
@@ -190,16 +201,18 @@ final class Rail {
             pos = Math.abs(sel - pos) < .002f ? sel : pos + (sel - pos) * (1 - (float) Math.exp(-dt / 75));
             if (pos != sel) v.postInvalidateOnAnimation();
         }
-        for (int k = first(); k <= last(); k++) {
-            float l = x(k);
-            if (l < w && l + bigW * scale(k) > 0) tile(c, tiles.get(index(k)), l, scale(k), Math.max(0, 1 - Math.abs(k - pos)));
+        if (slide != 0) {
+            slide = Math.abs(slide) < .002f ? 0 : slide * (float) Math.exp(-dt / 75);
+            v.postInvalidateOnAnimation();
         }
+        for (int k = first(); k <= last(); k++) if (k != sel) tile(c, k);
+        tile(c, sel); // La elegida, por encima de las que se cruzan con ella.
 
         // El nombre se desvanece a medio camino entre dos tarjetas.
-        int near = loop() ? Math.round(pos) : clamp(Math.round(pos));
+        int near = clamp(Math.round(pos));
         float off = pos - near, alpha = Math.max(0, 1 - 2.4f * Math.abs(off));
         if (alpha <= .02f) return;
-        Item t = tiles.get(index(near));
+        Item t = tiles.get(near);
         int a = (int) (alpha * 255) << 24;
         float ty = base - bigH - 40 * dp;
         v.style(v.bold, 27, a | 0xFFFFFF);
@@ -212,7 +225,10 @@ final class Rail {
     }
 
     /** Se dibuja siempre a tamaño grande y se escala: así no se vuelve a decodificar nada al moverse. */
-    private void tile(Canvas c, Item it, float x, float s, float f) {
+    private void tile(Canvas c, int k) {
+        Item it = tiles.get(k);
+        float x = x(k), s = scale(k), f = Math.max(0, 1 - Math.abs(k - pos));
+        if (x > w || x + bigW * s < 0) return;
         c.save();
         c.translate(x, base - bigH * s);
         c.scale(s, s);
@@ -238,7 +254,7 @@ final class Rail {
         if (f > .02f) {
             float o = 5 * dp;
             line.setStrokeWidth(3 * dp);
-            line.setColor((int) (f * 255) << 24 | 0xFFFFFF);
+            line.setColor((int) (f * 255) << 24 | (moving ? Look.color("fav") : 0xFFFFFF) & 0xFFFFFF);
             c.drawRect(x - o, base - bigH * s - o, x + bigW * s + o, base + o, line);
         }
     }
