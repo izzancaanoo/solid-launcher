@@ -344,10 +344,13 @@ public class AppTest {
         assertTrue(home.current().data instanceof Library.Folder);
         for (int i = 0; i < 4; i++) shot("2_inicio_carpeta");
         Library.Folder at = (Library.Folder) home.current().data;
-        press(KeyEvent.KEYCODE_DPAD_UP);
+        press(KeyEvent.KEYCODE_BUTTON_A);
+        assertEquals(at.id, field("screen"));
         assertTrue("sus juegos", home.current().data instanceof Library.Game g && g.folder == at);
         for (int i = 0; i < 4; i++) shot("2_inicio_juego");
-        press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
+        press(KeyEvent.KEYCODE_BUTTON_B);
+        assertSame("vuelve a la misma tarjeta", at, home.current().data);
+        press(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT);
         assertSame(first, home.current().data);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals("da la vuelta", "apps", home.current().data);
@@ -364,7 +367,7 @@ public class AppTest {
         for (int i = 0; i < 9 && !((String) field("screen")).endsWith("/psp"); i++) press(KeyEvent.KEYCODE_BUTTON_R1);
         assertTrue(((String) field("screen")).endsWith("/psp"));
         press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
-        shot("3_carpeta");
+        for (int i = 0; i < 4; i++) shot("3_carpeta");
         press(KeyEvent.KEYCODE_BUTTON_Y);
         Dialog d = ShadowDialog.getLatestDialog();
         assertTrue(d.isShowing());
@@ -507,7 +510,15 @@ public class AppTest {
                 + new File(act.getFilesDir(), "library.bin").length() / 1024 + " KB");
         act.open(new Shelf.Item(Shelf.FOLDER, folder("gba"), "", "", null, 0));
         press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_UP);
-        shot("8_grande");
+        Shelf s = (Shelf) field("shelf");
+        assertEquals("sin más letras, al final", 2999, s.selected());
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("del último al primero", 0, s.selected());
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals("del primero al último", 2999, s.selected());
+        press(KeyEvent.KEYCODE_BUTTON_L2);
+        assertEquals("letra", 0, s.selected());
+        for (int i = 0; i < 4; i++) shot("8_grande");
     }
 
     @Test public void actualizaciones() throws Exception {

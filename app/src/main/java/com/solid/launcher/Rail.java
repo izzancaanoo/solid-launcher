@@ -14,77 +14,86 @@ import com.solid.launcher.Shelf.Item;
 import java.util.List;
 
 /**
- * Inicio al estilo de una consola: abajo, un carrusel con la tarjeta elegida en grande; encima, sus juegos.
+ * Carrusel al estilo de una consola, para el inicio y para los juegos de cada carpeta: la tarjeta elegida, en grande,
+ * a la izquierda, y las demás apoyadas en la misma línea hacia la derecha. Si llenan la pantalla, da la vuelta sin fin;
+ * si caben todas, se quedan quietas y lo que se mueve es la selección.
  * Dibuja sobre {@link Shelf} y, como ella, solo pide frames mientras algo se mueve.
  */
 final class Rail {
+    /** Tarjetas que se recorren como mucho al saltar lejos. */
+    private static final int JUMP = 6;
+
+    /** Pantalla a la que pertenece: si cambia, se empieza de nuevo. */
+    final String key;
     private final Shelf v;
     private final float dp;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private List<Item> tiles;
-    /** Posición elegida; en modo circular crece sin límite y se reduce con {@link #index}. */
+    /** Posición elegida; si da la vuelta crece sin límite y se reduce con {@link #index}. */
     private int sel;
     /** Posición animada: persigue a sel. */
     private float pos;
-    /** Juego elegido en la fila de arriba, o -1 si el foco está en el carrusel. */
-    private int game = -1;
-    private float rowScroll, focus;
-    private boolean dragging, dragRow;
+    private boolean dragging;
     private long frame;
 
-    // Medidas
-    private float w, h, big, small, gap, railY, textY, rowY, coverW, coverH, rowGap;
+    // Medidas: alto y ancho de la tarjeta grande, y ancho de las pequeñas.
+    private float w, bigH, bigW, smallW, gap, left, base;
 
-    Rail(Shelf v, float dp, List<Item> tiles, int selected) {
+    Rail(Shelf v, float dp, String key, List<Item> tiles, int selected) {
         this.v = v;
         this.dp = dp;
+        this.key = key;
         this.tiles = tiles;
         line.setStyle(Paint.Style.STROKE);
-        sel = Math.max(0, Math.min(selected, tiles.size() - 1));
+        sel = clamp(selected);
         pos = sel;
     }
 
     /** Contenido nuevo (un escaneo, una carátula) sin perder el sitio. */
     void update(List<Item> l) {
-        Object was = tile().data;
-        int i = index(sel);
+        Object was = current().data;
+        int i = selected();
         for (int k = 0; k < l.size(); k++) if (l.get(k).data.equals(was)) i = k;
         tiles = l;
-        sel = Math.min(i, l.size() - 1);
+        sel = clamp(i);
         pos = sel;
-        List<Item> row = tile().row;
-        if (game >= row.size()) game = row.size() - 1;
     }
 
-    void layout(float width, float height) {
+    void layout(float width, float height, int size) {
         w = width;
-        h = height;
-        float top = 60 * dp, room = h - top - 30 * dp;
-        big = Math.min(176 * dp, room * .455f);
-        small = big * .62f;
+        left = 28 * dp;
         gap = 16 * dp;
-        railY = h - 42 * dp - big / 2;
-        textY = railY - big / 2 - 37 * dp;
-        rowY = top + 14 * dp;
-        coverH = Math.max(60 * dp, textY - 40 * dp - rowY);
-        coverW = coverH * 2 / 3;
-        rowGap = 12 * dp;
-        rowScroll = rowTarget();
+        base = height - 46 * dp;
+        boolean covers = tiles.get(0).type == Shelf.COVER;
+        // Encima quedan la cabecera y el nombre.
+        float room = base - 132 * dp;
+        bigH = Math.min(room, (covers ? size == 0 ? 200 : size == 1 ? 240 : 280 : 200) * dp);
+        bigW = covers ? bigH * 2 / 3 : bigH;
+        smallW = bigW * .62f;
     }
 
     // ---- Selección ----
 
-    private boolean loop() {
-        return tiles.size() >= 8;
+    private int clamp(int i) {
+        return Math.max(0, Math.min(i, tiles.size() - 1));
     }
 
     private int index(int k) {
         return Math.floorMod(k, tiles.size());
     }
 
-    private Item tile() {
-        return tiles.get(index(sel));
+    /** Hay tarjetas de sobra para no repetir ninguna en pantalla. */
+    private boolean loop() {
+        return tiles.size() * (smallW + gap) + bigW > w + 2 * smallW;
+    }
+
+    int count() {
+        return tiles.size();
+    }
+
+    Item item(int i) {
+        return tiles.get(i);
     }
 
     int selected() {
@@ -92,85 +101,53 @@ final class Rail {
     }
 
     Item current() {
-        return game >= 0 ? tile().row.get(game) : tile();
+        return tiles.get(index(sel));
     }
 
-    private void select(int k) {
-        if (!loop()) k = Math.max(0, Math.min(k, tiles.size() - 1));
-        if (k != sel) {
-            sel = k;
-            game = -1;
-            rowScroll = 0;
-        }
+    void select(int i) {
+        pos -= sel - index(sel);
+        go(clamp(i));
+    }
+
+    private void go(int k) {
+        sel = loop() ? k : clamp(k);
+        pos = Math.max(sel - JUMP, Math.min(pos, sel + JUMP));
         v.postInvalidateOnAnimation();
     }
 
-    void move(int key) {
-        int n = tile().row.size();
-        switch (key) {
-            case KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (game < 0) select(sel - 1);
-                else if (game > 0) game--;
-            }
-            case KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (game < 0) select(sel + 1);
-                else if (game < n - 1) game++;
-            }
-            case KeyEvent.KEYCODE_DPAD_UP -> {
-                if (game < 0 && n > 0) game = 0;
-            }
-            case KeyEvent.KEYCODE_DPAD_DOWN -> game = -1;
-        }
-        v.postInvalidateOnAnimation();
+    /** Al pasarse de un extremo se sigue por el otro. */
+    void move(int k) {
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT) go(loop() ? sel - 1 : index(sel - 1));
+        if (k == KeyEvent.KEYCODE_DPAD_RIGHT) go(loop() ? sel + 1 : index(sel + 1));
     }
 
     // ---- Táctil ----
 
-    void down(float y) {
-        dragRow = y < rowY + coverH + 12 * dp;
-    }
-
     void drag(float dx) {
-        if (dragRow) rowScroll = Math.max(0, Math.min(rowScroll + dx, rowMax()));
-        else {
-            pos += dx / (small + gap);
-            if (!loop()) pos = Math.max(-.3f, Math.min(pos, tiles.size() - .7f));
-        }
         dragging = true;
+        pos += dx / (smallW + gap);
+        if (!loop()) pos = Math.max(-.3f, Math.min(pos, tiles.size() - .7f));
         v.invalidate();
     }
 
     void fling(float vx) {
-        if (dragRow) rowScroll = Math.max(0, Math.min(rowScroll - vx * .18f, rowMax()));
-        else {
-            dragging = false;
-            select(Math.round(pos - vx * .16f / (small + gap)));
-        }
+        dragging = false;
+        go(Math.round(pos - vx * .16f / (smallW + gap)));
     }
 
     /** Se levanta el dedo: encaja en la tarjeta más cercana. */
     void release() {
-        if (dragging && !dragRow) select(Math.round(pos));
+        if (dragging) go(Math.round(pos));
         dragging = false;
-        v.invalidate();
     }
 
-    /** Lo que hay bajo el dedo: una tarjeta lateral solo se elige; la central y los juegos se devuelven. */
+    /** Lo que hay bajo el dedo: la tarjeta elegida se devuelve; otra cualquiera solo se elige. */
     Item hit(float x, float y) {
-        if (y < rowY + coverH + 8 * dp) {
-            List<Item> row = tile().row;
-            int i = (int) Math.floor((x - rowX()) / (coverW + rowGap));
-            if (i < 0 || i >= row.size() || y < rowY - 8 * dp) return null;
-            game = i;
-            return row.get(i);
-        }
-        for (int k = sel - 5; k <= sel + 5; k++) {
-            if (!loop() && (k < 0 || k >= tiles.size())) continue;
-            float s = size(k - pos) / 2;
-            if (Math.abs(x - center(k - pos)) > s || Math.abs(y - railY) > s) continue;
-            game = -1;
-            if (k == sel) return tile();
-            select(k);
+        for (int k = first(); k <= last(); k++) {
+            float l = x(k), s = scale(k);
+            if (x < l || x > l + bigW * s || y > base || y < base - bigH * s) continue;
+            if (k == sel) return current();
+            go(k);
             return null;
         }
         return null;
@@ -178,136 +155,91 @@ final class Rail {
 
     // ---- Geometría ----
 
-    private float size(float d) {
-        return small + (big - small) * Math.max(0, 1 - Math.abs(d));
+    private float scale(int k) {
+        return .62f + .38f * Math.max(0, 1 - Math.abs(k - pos));
     }
 
-    private float center(float d) {
-        float a = Math.abs(d);
-        return w / 2 + Math.signum(d) * (a * (small + gap) + (big - small) / 2 * Math.min(a, 1));
+    /** Borde izquierdo. */
+    private float x(int k) {
+        float step = smallW + gap, total = tiles.size() * step - gap + bigW - smallW;
+        float scroll = loop() ? pos * step : Math.min(pos * step, Math.max(0, total - (w - 2 * left)));
+        return left + k * step + (bigW - smallW) * Math.max(0, Math.min(k - pos, 1)) - scroll;
     }
 
-    private float rowWidth() {
-        int n = tile().row.size();
-        return n * coverW + Math.max(0, n - 1) * rowGap;
+    private int first() {
+        int k = (int) Math.floor(pos) - (loop() ? 2 : span());
+        return loop() ? k : Math.max(0, k);
     }
 
-    private float rowMax() {
-        return Math.max(0, rowWidth() - (w - 56 * dp));
+    private int last() {
+        int k = (int) Math.floor(pos) + span();
+        return loop() ? k : Math.min(tiles.size() - 1, k);
     }
 
-    private float rowX() {
-        return rowMax() == 0 ? (w - rowWidth()) / 2 : 28 * dp - rowScroll;
-    }
-
-    private float rowTarget() {
-        if (game < 0) return rowScroll;
-        return Math.max(0, Math.min(game * (coverW + rowGap) + coverW / 2 - (w - 56 * dp) / 2, rowMax()));
+    private int span() {
+        return (int) (w / (smallW + gap)) + 2;
     }
 
     // ---- Dibujo ----
-
-    /** Un paso hacia el destino. */
-    private static float ease(float from, float to, float dt, float eps) {
-        return Math.abs(to - from) < eps ? to : from + (to - from) * (1 - (float) Math.exp(-dt / 75));
-    }
 
     void draw(Canvas c) {
         long now = SystemClock.uptimeMillis();
         float dt = Math.min(48, Math.max(8, now - frame));
         frame = now;
-        if (!dragging) pos = ease(pos, sel, dt, .002f);
-        float rowTo = game >= 0 && !dragging ? rowTarget() : rowScroll;
-        rowScroll = ease(rowScroll, rowTo, dt, .5f);
-        float focusTo = game >= 0 ? 1 : 0;
-        focus = ease(focus, focusTo, dt, .01f);
-        if (!dragging && pos != sel || rowScroll != rowTo || focus != focusTo) v.postInvalidateOnAnimation();
+        if (!dragging && pos != sel) {
+            pos = Math.abs(sel - pos) < .002f ? sel : pos + (sel - pos) * (1 - (float) Math.exp(-dt / 75));
+            if (pos != sel) v.postInvalidateOnAnimation();
+        }
+        for (int k = first(); k <= last(); k++) {
+            float l = x(k);
+            if (l < w && l + bigW * scale(k) > 0) tile(c, tiles.get(index(k)), l, scale(k), Math.max(0, 1 - Math.abs(k - pos)));
+        }
 
-        // De fuera a dentro, para que la central quede encima.
-        int near = Math.round(pos);
-        for (int a = 5; a >= 0; a--)
-            for (int s = -1; s <= (a == 0 ? -1 : 1); s += 2) {
-                int k = near + s * a;
-                if (!loop() && (k < 0 || k >= tiles.size())) continue;
-                float d = k - pos, x = center(d), z = size(d);
-                if (x + z / 2 > 0 && x - z / 2 < w) tile(c, tiles.get(index(k)), x, z, Math.max(0, 1 - Math.abs(d)));
-            }
-
-        // El texto y los juegos se desvanecen a medio camino entre dos tarjetas.
+        // El nombre se desvanece a medio camino entre dos tarjetas.
+        int near = loop() ? Math.round(pos) : clamp(Math.round(pos));
         float off = pos - near, alpha = Math.max(0, 1 - 2.4f * Math.abs(off));
         if (alpha <= .02f) return;
         Item t = tiles.get(index(near));
-        boolean moving = alpha < 1;
-        if (moving) c.saveLayerAlpha(0, 60 * dp, w, textY + 26 * dp, (int) (alpha * 255));
-        c.save();
-        c.translate(-off * 90 * dp, 0);
-        Item show = game >= 0 && game < t.row.size() ? t.row.get(game) : t;
-        v.style(v.bold, 25, Color.WHITE);
-        v.text.setTextAlign(Paint.Align.CENTER);
-        CharSequence name = TextUtils.ellipsize(show.title, v.text, w - 80 * dp, TextUtils.TruncateAt.END);
-        c.drawText(name, 0, name.length(), w / 2, textY, v.text);
-        v.style(v.regular, 13, Shelf.GRAY);
-        v.text.setTextAlign(Paint.Align.CENTER);
-        if (show.sub != null) c.drawText(show.sub, w / 2, textY + 19 * dp, v.text);
-        row(c, t.row);
-        c.restore();
-        if (moving) c.restore();
+        int a = (int) (alpha * 255) << 24;
+        float ty = base - bigH - 40 * dp;
+        v.style(v.bold, 27, a | 0xFFFFFF);
+        CharSequence name = TextUtils.ellipsize(t.title, v.text, w - 2 * left, TextUtils.TruncateAt.END);
+        // Sobre su tarjeta, o lo más cerca que quepa.
+        float tx = Math.max(left, Math.min(x(near), w - left - v.text.measureText(name, 0, name.length()))) - off * 60 * dp;
+        c.drawText(name, 0, name.length(), tx, ty, v.text);
+        v.style(v.regular, 13, a | Shelf.GRAY & 0xFFFFFF);
+        if (t.sub != null) c.drawText(t.sub, tx, ty + 20 * dp, v.text);
     }
 
-    private void tile(Canvas c, Item it, float x, float z, float f) {
-        float l = x - z / 2, t = railY - z / 2, r = z * .15f;
-        boolean icon = it.img != null && it.img.startsWith("app:"), art = it.img != null && it.img.startsWith("art:");
-        int lit = 0xFF000000 | it.color;
-        fill.setColor(Color.BLACK);
-        fill.setShader(new LinearGradient(l, t, l + z * .35f, t + z, Shelf.mix(lit, Color.BLACK, .38f), Shelf.mix(lit, Color.BLACK, .86f),
-                Shader.TileMode.CLAMP));
-        c.drawRoundRect(l, t, l + z, t + z, r, r, fill);
-        fill.setShader(null);
-        if (it.img != null) {
-            // Siempre se pide al tamaño grande: así no se vuelve a decodificar al moverse.
-            float k = art ? .84f : icon ? .56f : 1, iw = z * k, ih = art ? iw * Art.H / Art.W : iw;
-            Covers.Img img = v.covers.get(it.img, (int) (big * k));
-            if (img != null) v.image(c, img, x - iw / 2, railY - ih / 2, iw, ih, art ? 0 : icon ? iw * .22f : r);
+    /** Se dibuja siempre a tamaño grande y se escala: así no se vuelve a decodificar nada al moverse. */
+    private void tile(Canvas c, Item it, float x, float s, float f) {
+        c.save();
+        c.translate(x, base - bigH * s);
+        c.scale(s, s);
+        if (it.type == Shelf.COVER) v.cover(c, it, 0, 0, bigW, bigH, 0);
+        else {
+            boolean icon = it.img.startsWith("app:"), art = it.img.startsWith("art:");
+            int lit = 0xFF000000 | it.color;
+            fill.setColor(Color.BLACK);
+            fill.setShader(new LinearGradient(0, 0, bigW * .35f, bigH, Shelf.mix(lit, Color.BLACK, .38f),
+                    Shelf.mix(lit, Color.BLACK, .86f), Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, bigW, bigH, fill);
+            fill.setShader(null);
+            float iw = bigW * (art ? .84f : icon ? .56f : 1), ih = art ? iw * Art.H / Art.W : iw;
+            Covers.Img img = v.covers.get(it.img, (int) iw);
+            if (img != null) v.image(c, img, (bigW - iw) / 2, (bigH - ih) / 2, iw, ih, 0);
         }
         // Las que no están elegidas, en penumbra.
-        float dark = .5f * (1 - f) + .3f * focus * f;
-        if (dark > .01f) {
-            fill.setColor((int) (dark * 255) << 24);
-            c.drawRoundRect(l, t, l + z, t + z, r, r, fill);
+        if (f < 1) {
+            fill.setColor((int) (.45f * (1 - f) * 255) << 24);
+            c.drawRect(0, 0, bigW, bigH, fill);
         }
-        line.setStrokeWidth(dp);
-        line.setColor(0x2EFFFFFF);
-        c.drawRoundRect(l, t, l + z, t + z, r, r, line);
-        float on = f * (1 - focus);
-        if (on > .02f) {
+        c.restore();
+        if (f > .02f) {
             float o = 5 * dp;
             line.setStrokeWidth(3 * dp);
-            line.setColor((int) (on * 255) << 24 | 0xFFFFFF);
-            c.drawRoundRect(l - o, t - o, l + z + o, t + z + o, r + o, r + o, line);
+            line.setColor((int) (f * 255) << 24 | 0xFFFFFF);
+            c.drawRect(x - o, base - bigH * s - o, x + bigW * s + o, base + o, line);
         }
-    }
-
-    private void row(Canvas c, List<Item> row) {
-        float x = rowX(), r = 8 * dp;
-        for (int pass = 0; pass < 2; pass++)
-            for (int i = 0; i < row.size(); i++) {
-                boolean on = i == game;
-                if (on != (pass == 1)) continue; // La elegida, encima.
-                float l = x + i * (coverW + rowGap);
-                if (l > w || l + coverW < 0) continue;
-                c.save();
-                if (on) c.scale(1 + .1f * focus, 1 + .1f * focus, l + coverW / 2, rowY + coverH / 2);
-                v.cover(c, row.get(i), l, rowY, coverW, coverH, r);
-                if (!on) {
-                    fill.setColor(0x4D000000);
-                    c.drawRoundRect(l, rowY, l + coverW, rowY + coverH, r, r, fill);
-                } else {
-                    float o = 3 * dp;
-                    line.setStrokeWidth(2.5f * dp);
-                    line.setColor((int) (focus * 255) << 24 | 0xFFFFFF);
-                    c.drawRoundRect(l - o, rowY - o, l + coverW + o, rowY + coverH + o, r + o, r + o, line);
-                }
-                c.restore();
-            }
     }
 }

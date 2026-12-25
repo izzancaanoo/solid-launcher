@@ -36,8 +36,6 @@ final class Shelf extends View {
         final String title, sub, img;
         final int color;
         boolean fav;
-        /** Juegos que se ven encima en el inicio. */
-        List<Item> row = List.of();
         private String fit;
         private float fitW;
         private StaticLayout art;
@@ -95,7 +93,7 @@ final class Shelf extends View {
     private final GestureDetector gestures;
 
     private List<Section> sections = new ArrayList<>();
-    /** Solo en el inicio. */
+    /** El inicio y las carpetas de juegos; null en las cuadrículas. */
     private Rail rail;
     private String title = "", subtitle = "", status = "", empty = "", progress;
     private String[] hints = {};
@@ -127,7 +125,6 @@ final class Shelf extends View {
             @Override
             public boolean onDown(MotionEvent e) {
                 scroller.forceFinished(true);
-                if (rail != null) rail.down(e.getY());
                 return true;
             }
 
@@ -190,13 +187,13 @@ final class Shelf extends View {
 
     // ---- Contenido ----
 
-    /** Inicio: un carrusel en vez de secciones. */
-    void showHome(String title, String subtitle, List<Item> tiles, int selected, String... hints) {
+    /** Un carrusel en vez de secciones. La clave distingue una pantalla de otra. */
+    void showRail(String key, String title, String subtitle, boolean root, List<Item> tiles, int selected, String... hints) {
         Rail old = rail;
-        show(title, subtitle, true, new ArrayList<>(), null, 0, hints);
-        if (old == null) rail = new Rail(this, dp, tiles, selected);
+        show(title, subtitle, root, new ArrayList<>(), null, 0, hints);
+        if (old == null || !old.key.equals(key)) rail = new Rail(this, dp, key, tiles, selected);
         else (rail = old).update(tiles);
-        if (getWidth() > 0) rail.layout(getWidth(), getHeight());
+        rail.layout(getWidth(), getHeight(), sizeMode);
     }
 
     static int mix(int a, int b, float t) {
@@ -243,6 +240,7 @@ final class Shelf extends View {
 
     void setSize(int mode) {
         sizeMode = mode;
+        if (rail != null) rail.layout(getWidth(), getHeight(), mode);
         layoutSections();
         if (count() > 0) scroll = target();
         invalidate();
@@ -274,7 +272,7 @@ final class Shelf extends View {
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
-        if (rail != null) rail.layout(w, h);
+        if (rail != null) rail.layout(w, h, sizeMode);
         layoutSections();
         if (count() > 0) scroll = target();
     }
@@ -285,18 +283,16 @@ final class Shelf extends View {
         float y = header + 13 * dp;
         for (Section s : sections) {
             float want = switch (s.type) {
-                case FOLDER -> 210 * dp;
                 case APP -> 78 * dp;
                 default -> (sizeMode == 0 ? 84 : sizeMode == 1 ? 106 : 138) * dp;
             };
             s.cols = Math.max(1, Math.round((w + gap) / (want + gap)));
             s.tileW = (w - gap * (s.cols - 1)) / s.cols;
             s.tileH = switch (s.type) {
-                case FOLDER -> 116 * dp;
                 case APP -> s.tileW;
                 default -> s.tileW * 1.5f;
             };
-            s.rowH = s.tileH + (s.type == FOLDER ? gap : 32 * dp);
+            s.rowH = s.tileH + 32 * dp;
             if (s.title != null) y += 26 * dp;
             s.top = y;
             y += s.rows() * s.rowH + 6 * dp;
@@ -431,21 +427,22 @@ final class Shelf extends View {
 
     /** Salta a la siguiente letra inicial. */
     void letter(int dir) {
-        int n = count();
+        int n = rail != null ? rail.count() : count();
         if (n == 0) return;
         keys = true;
-        char c = initial(sel);
-        int i = sel;
+        int i = selected();
+        char c = initial(i);
         while (i + dir >= 0 && i + dir < n && initial(i) == c) i += dir;
         if (dir < 0) {
             char d = initial(i);
             while (i > 0 && initial(i - 1) == d) i--;
         }
-        select(i);
+        if (rail != null) rail.select(i);
+        else select(i);
     }
 
     private char initial(int i) {
-        String t = item(i).title;
+        String t = (rail != null ? rail.item(i) : item(i)).title;
         char c = t.isEmpty() ? '#' : Character.toUpperCase(t.charAt(0));
         return Character.isLetter(c) ? c : '#';
     }
@@ -518,15 +515,14 @@ final class Shelf extends View {
     private void tile(Canvas c, Section s, int i, float focus) {
         Item it = s.items.get(i);
         float x = pad + (i % s.cols) * (s.tileW + gap), y = s.top + (i / s.cols) * s.rowH - scroll;
-        float w = s.tileW, h = s.tileH, r = (it.type == FOLDER ? 14 : it.type == APP ? 18 : 9) * dp;
+        float w = s.tileW, h = s.tileH, r = it.type == APP ? 18 * dp : 0;
         c.save();
         if (focus > 0) {
             float cx = x + w / 2, cy = y + h / 2;
-            float k = 1 + (it.type == FOLDER ? .03f : .06f) * focus;
+            float k = 1 + .06f * focus;
             c.scale(k, k, cx, cy);
         }
         switch (it.type) {
-            case FOLDER -> folder(c, it, x, y, w, h, r);
             case APP -> {
                 Covers.Img img = covers.get(it.img, (int) w);
                 if (img != null) image(c, img, x + w * .1f, y + w * .1f, w * .8f, h * .8f, w * .18f);
@@ -540,15 +536,13 @@ final class Shelf extends View {
             c.drawRoundRect(x - o, y - o, x + w + o, y + h + o, r + o, r + o, stroke);
         }
         c.restore();
-        if (it.type != FOLDER) {
-            style(focus > .5f ? bold : regular, 11.5f, focus > .5f ? Color.WHITE : GRAY);
-            if (it.fit == null || it.fitW != w) {
-                it.fit = TextUtils.ellipsize(it.title, text, w, TextUtils.TruncateAt.END).toString();
-                it.fitW = w;
-            }
-            text.setTextAlign(Paint.Align.CENTER);
-            c.drawText(it.fit, x + w / 2, y + h + (focus > 0 ? 17 + 6 * focus : 17) * dp, text);
+        style(focus > .5f ? bold : regular, 11.5f, focus > .5f ? Color.WHITE : GRAY);
+        if (it.fit == null || it.fitW != w) {
+            it.fit = TextUtils.ellipsize(it.title, text, w, TextUtils.TruncateAt.END).toString();
+            it.fitW = w;
         }
+        text.setTextAlign(Paint.Align.CENTER);
+        c.drawText(it.fit, x + w / 2, y + h + (focus > 0 ? 17 + 6 * focus : 17) * dp, text);
     }
 
     /** Resplandor del color del sistema, por debajo de todas las tarjetas. */
@@ -622,22 +616,6 @@ final class Shelf extends View {
         stroke.setColor(LINE);
         stroke.setStrokeWidth(dp);
         c.drawRoundRect(x, y, x + w, y + h, r, r, stroke);
-    }
-
-    private void folder(Canvas c, Item it, float x, float y, float w, float h, float r) {
-        card(c, x, y, w, h, r, it.color);
-        // La ilustración del sistema, abajo a la derecha; el nombre va encima, a todo lo ancho.
-        float ah = 70 * dp, aw = ah * Art.W / Art.H;
-        Covers.Img img = covers.get(it.img, (int) aw);
-        if (img != null) image(c, img, x + w - aw - 10 * dp, y + h - ah - 9 * dp, aw, ah, 0);
-        style(bold, 16, Color.WHITE);
-        if (it.fit == null || it.fitW != w) {
-            it.fit = TextUtils.ellipsize(it.title, text, w - 26 * dp, TextUtils.TruncateAt.END).toString();
-            it.fitW = w;
-        }
-        c.drawText(it.fit, x + 14 * dp, y + 25 * dp, text);
-        style(regular, 12, GRAY);
-        c.drawText(it.sub, x + 14 * dp, y + h - 13 * dp, text);
     }
 
     private void drawEmpty(Canvas c) {

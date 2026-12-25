@@ -49,8 +49,6 @@ public final class MainActivity extends Activity implements Shelf.Host {
             PC = "pcgames", CONNECT = "connect";
     /** Margen para que el sistema reciba el estado de la actividad antes de terminar el proceso. */
     private static final long EXIT_DELAY = 2500;
-    /** Juegos sobre cada tarjeta del inicio. */
-    private static final int ROW = 15;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     /** Un solo hilo para escaneos y red, que desaparece cuando no hay nada que hacer. */
@@ -208,8 +206,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
             case PC -> {
                 List<Game> l = pcGames();
                 if (!l.isEmpty()) games("PC", l, sel, "");
-                else shelf.show("PC", "", false, List.of(new Section(null, Shelf.FOLDER, List.of(new Item(Shelf.FOLDER,
-                        CONNECT, "Conectar GameNative", "Una sola vez", "art:add", Look.color(PC))))), "", 0, "A", "Abrir");
+                else shelf.showRail(CONNECT, "PC", "", false, List.of(new Item(Shelf.FOLDER,
+                        CONNECT, "Conectar GameNative", "Una sola vez", "art:add", Look.color(PC))), 0, "A", "Abrir");
             }
             case SEARCH -> {
                 String q = query.toLowerCase(Locale.ROOT);
@@ -239,12 +237,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 }
         recent.sort(Comparator.comparingLong((Game g) -> -g.last));
         List<Item> tiles = new ArrayList<>();
-        // La primera tarjeta es el último juego; encima, los anteriores.
+        // La primera tarjeta es el último juego.
         if (!recent.isEmpty()) {
             Game g = recent.get(0);
             Item i = new Item(Shelf.FOLDER, g, g.title(), "Seguir jugando  ·  " + place(g), image(g), Look.color(system(g)));
             if (i.img == null) i = new Item(Shelf.FOLDER, g, i.title, i.sub, "art:" + system(g), i.color);
-            i.row = row(recent.subList(1, recent.size()));
             tiles.add(i);
         }
         List<Game> favs = favs();
@@ -264,8 +261,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
         Folder a = lib.find(Library.ANDROID);
         if (a != null && !a.hidden && !a.visible().isEmpty()) tiles.add(tile(a, a.name, a.visible(), "android"));
         tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", "art:apps", Look.color("apps")));
-        shelf.showHome("Solid", total == 0 ? "" : total + " juegos", tiles, sel,
-                "A", "Abrir", "ARRIBA", "Juegos", "Y", "Opciones", "START", "Menú");
+        shelf.showRail(HOME, "Solid", total == 0 ? "" : total + " juegos", true, tiles, sel,
+                "A", "Abrir", "Y", "Opciones", "START", "Menú");
     }
 
     private static String system(Game g) {
@@ -280,17 +277,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
         return g.cover != null ? g.cover : g.folder.android() ? "app:" + g.id : null;
     }
 
-    /** Fila de juegos de una tarjeta: primero lo último jugado. Para verlos todos está la carpeta. */
-    private static List<Item> row(List<Game> games) {
-        List<Game> l = new ArrayList<>(games);
-        l.sort(Comparator.comparingLong((Game g) -> -g.last));
-        return items(l.subList(0, Math.min(ROW, l.size())));
-    }
-
     private static Item tile(Object data, String name, List<Game> l, String system) {
-        Item i = new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", "art:" + system, Look.color(system));
-        i.row = row(l);
-        return i;
+        return new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", "art:" + system, Look.color(system));
     }
 
     private static List<Item> items(List<Game> l) {
@@ -311,7 +299,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private void games(String title, List<Game> l, int sel, String empty) {
-        shelf.show(title, String.valueOf(l.size()), false, List.of(new Section(null, Shelf.COVER, items(l))), empty, sel,
+        if (l.isEmpty()) shelf.show(title, "", false, new ArrayList<>(), empty, 0);
+        else shelf.showRail(screen + title, title, String.valueOf(l.size()), false, items(l), sel,
                 "A", "Jugar", "X", "Favorito", "Y", "Opciones", "L1 R1", "Carpeta", "L2 R2", "Letra");
     }
 
