@@ -218,18 +218,26 @@ final class Launch {
         return Process.myUid() / 100000;
     }
 
-    static Display[] displays(Context c) {
-        return c.getSystemService(DisplayManager.class).getDisplays();
+    /** Pantalla donde abrir algo; AUTO la deja a elección del sistema. */
+    static final int AUTO = 0, TOP = 1, BOTTOM = 2;
+
+    /** La segunda pantalla, o null si solo hay una. */
+    static Display bottom(Context c) {
+        Display found = null;
+        for (Display d : c.getSystemService(DisplayManager.class).getDisplays()) {
+            // La integrada tiene un ID menor que las que se conectan después (HDMI, grabación…).
+            if (d.getDisplayId() != Display.DEFAULT_DISPLAY && (d.getFlags() & Display.FLAG_PRIVATE) == 0
+                    && (found == null || d.getDisplayId() < found.getDisplayId())) found = d;
+        }
+        return found;
     }
 
-    static Bundle options(Context c, Library.Folder f) {
-        if (f == null || f.display == 0) return null;
-        for (Display d : displays(c)) {
-            if ((d.getDisplayId() == Display.DEFAULT_DISPLAY) == (f.display == 1)) {
-                return ActivityOptions.makeBasic().setLaunchDisplayId(d.getDisplayId()).toBundle();
-            }
-        }
-        return null;
+    static Bundle options(Context c, int screen) {
+        if (screen == AUTO) return null;
+        Display b = bottom(c);
+        if (b == null) return null;
+        return ActivityOptions.makeBasic()
+                .setLaunchDisplayId(screen == TOP ? Display.DEFAULT_DISPLAY : b.getDisplayId()).toBundle();
     }
 
     /** Cierra apps en segundo plano (nunca las del sistema, ni emuladores con una partida a medias). */

@@ -24,6 +24,7 @@ import android.text.format.DateFormat;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import com.solid.launcher.Apps.App;
 import com.solid.launcher.Library.Folder;
 import com.solid.launcher.Library.Game;
 import com.solid.launcher.Shelf.Item;
@@ -45,11 +46,8 @@ import java.util.function.Consumer;
 public final class MainActivity extends Activity implements Shelf.Host {
     private static final int REQ_TREE = 1, REQ_IMAGE = 2;
     private static final String HOME = "home", APPS = "apps", FAVS = "fav", ADD = "add", SEARCH = "search";
-    private static final Intent LAUNCHABLE = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
     /** Margen para que el sistema reciba el estado de la actividad antes de terminar el proceso. */
     private static final long EXIT_DELAY = 2500;
-
-    private record App(String id, String label, String pkg) {}
 
     private final Handler main = new Handler(Looper.getMainLooper());
     /** Un solo hilo para escaneos y red, que desaparece cuando no hay nada que hacer. */
@@ -130,6 +128,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         registerReceiver(tick, f);
         clock();
         shelf.invalidate();
+        BottomActivity.showMenu(this, () -> started && !launched);
     }
 
     @Override
@@ -293,7 +292,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (apps == null) {
             shelf.show("Aplicaciones", "", false, new ArrayList<>(), "Cargando…", 0);
             io.execute(() -> {
-                List<App> l = loadApps();
+                List<App> l = Apps.load(this);
                 main.post(() -> {
                     if (!started) return;
                     apps = l;
@@ -302,22 +301,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
             });
             return;
         }
-        List<Item> l = new ArrayList<>(apps.size());
-        for (App a : apps) l.add(new Item(Shelf.APP, a, a.label, null, "app:" + a.id, 0xFFFFFFFF));
-        shelf.show("Aplicaciones", String.valueOf(l.size()), false, List.of(new Section(null, Shelf.APP, l)), "", sel,
+        shelf.show("Aplicaciones", String.valueOf(apps.size()), false, Apps.section(apps), "", sel,
                 "A", "Abrir", "Y", "Opciones", "L2 R2", "Letra");
-    }
-
-    private List<App> loadApps() {
-        PackageManager pm = getPackageManager();
-        List<App> l = new ArrayList<>();
-        for (ResolveInfo r : pm.queryIntentActivities(LAUNCHABLE, 0)) {
-            ActivityInfo a = r.activityInfo;
-            if (!a.packageName.equals(getPackageName()))
-                l.add(new App(new ComponentName(a.packageName, a.name).flattenToString(), r.loadLabel(pm).toString(), a.packageName));
-        }
-        l.sort(Comparator.comparing(App::label, String.CASE_INSENSITIVE_ORDER));
-        return l;
     }
 
     // ---- Entrada ----
@@ -395,8 +380,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (d instanceof Folder f) go(f.id, 0);
         else if (d instanceof Game g) play(g);
         else if (d instanceof App a) {
-            start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setComponent(ComponentName.unflattenFromString(a.id)), null, false);
+            if (Launch.bottom(this) != null) Apps.askScreen(this, a, n -> openApp(a, n)).show();
+            else openApp(a, Launch.AUTO);
         } else if (d instanceof Sgdb.Grid g) applyGrid(g);
         else if (ADD.equals(d)) pickFolder();
         else go((String) d, 0);
@@ -438,17 +423,17 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private boolean start(Intent i, Folder f, boolean game) {
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        try {
-            startActivity(i, Launch.options(this, f));
-            launched = game;
-            return true;
-        } catch (ActivityNotFoundException e) {
-            toast("La aplicación no está instalada o no admite este juego");
-        } catch (SecurityException e) {
-            toast("Sin permiso para abrirlo. Vuelve a añadir la carpeta o elige otro emulador");
-        }
-        return false;
+        int display = f == null ? Launch.AUTO : f.display;
+        if (!Apps.start(this, i, display)) return false;
+        launched = game;
+        if (game && display != Launch.BOTTOM) BottomActivity.gameStarted(this);
+        return true;
+    }
+
+    private void openApp(App a, int display) {
+        if (!Apps.start(this, Apps.intent(a), display) || !a.game() || display == Launch.BOTTOM) return;
+        launched = true;
+        BottomActivity.gameStarted(this);
     }
 
     // ---- Menús ----
@@ -503,7 +488,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
                         rescan(List.of(f));
                     }));
         }
-        if (Launch.displays(this).length > 1) {
+        if (Launch.bottom(this) != null) {
             String[] names = {"Automática", "Superior", "Inferior"};
             s.row("Pantalla", names[f.display], () -> {
                 Sheet p = new Sheet(this, "Abrir los juegos en");
@@ -542,10 +527,10 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private void appMenu(App a) {
-        Sheet s = new Sheet(this, a.label);
+        Sheet s = new Sheet(this, a.label());
         Folder f = androidFolder();
         Game g = null;
-        for (Game x : f.games) if (x.id.equals(a.id)) g = x;
+        for (Game x : f.games) if (x.id.equals(a.id())) g = x;
         boolean in = g != null && g.visible();
         Game old = g;
         s.row(in ? "Quitar de juegos Android" : "Añadir a juegos Android", null, () -> {
@@ -554,18 +539,17 @@ public final class MainActivity extends Activity implements Shelf.Host {
             else {
                 Game n = new Game();
                 n.folder = f;
-                n.id = a.id;
-                n.name = a.label;
+                n.id = a.id();
+                n.name = a.label();
                 f.games.add(n);
                 Library.sort(f);
             }
             save();
         });
-        s.row("Información de la app", null, () -> start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", a.pkg, null)), null, false));
+        s.row("Información de la app", null, () -> start(Apps.info(a), null, false));
         s.row("Desinstalar", null, () -> {
             apps = null;
-            start(new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", a.pkg, null)), null, false);
+            start(Apps.uninstall(a), null, false);
         });
         s.show();
     }
@@ -608,6 +592,13 @@ public final class MainActivity extends Activity implements Shelf.Host {
         });
         toggle(s, "Cerrar Solid al jugar", "zero", true);
         toggle(s, "Cerrar apps de fondo al jugar", "free", true);
+        if (Launch.bottom(this) != null) {
+            boolean on = BottomActivity.enabled(this);
+            s.row("Aplicaciones en la pantalla inferior", on ? "Sí" : "No", () -> {
+                BottomActivity.setEnabled(this, !on);
+                settings();
+            });
+        }
         toggle(s, "Intercambiar A y B", "swap", false);
         List<Folder> hidden = new ArrayList<>();
         for (Folder f : lib.folders) if (f.hidden) hidden.add(f);
@@ -787,11 +778,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
             s.choice(t.cmd().title(), t.cmd().title().equals(cur), () -> set.accept(t.cmd().title()));
         boolean other = cur != null && cur.startsWith(Launch.APP);
         s.choice(other ? "Otra: " + label(cur.substring(Launch.APP.length())) : "Otra aplicación…", other, () -> io.execute(() -> {
-            List<App> l = loadApps();
+            List<App> l = Apps.load(this);
             main.post(() -> {
                 if (!started) return;
                 Sheet p = new Sheet(this, "Abrir con");
-                for (App a : l) p.choice(a.label, (Launch.APP + a.pkg).equals(cur), () -> set.accept(Launch.APP + a.pkg));
+                for (App a : l) p.choice(a.label(), (Launch.APP + a.pkg()).equals(cur), () -> set.accept(Launch.APP + a.pkg()));
                 p.show();
             });
         }));
@@ -978,7 +969,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         int seen = prefs.getInt("pkgs", 0);
         io.execute(() -> {
             PackageManager pm = getPackageManager();
-            List<ResolveInfo> l = pm.queryIntentActivities(LAUNCHABLE, 0);
+            List<ResolveInfo> l = pm.queryIntentActivities(Apps.LAUNCHABLE, 0);
             int hash = 1;
             for (ResolveInfo r : l) hash += r.activityInfo.name.hashCode() * 31 + r.activityInfo.packageName.hashCode();
             if (hash == seen) return;
@@ -990,7 +981,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 ApplicationInfo a = r.activityInfo.applicationInfo;
                 String id = new ComponentName(a.packageName, r.activityInfo.name).flattenToString();
                 all.add(id);
-                if ((a.category == ApplicationInfo.CATEGORY_GAME || (a.flags & ApplicationInfo.FLAG_IS_GAME) != 0)
+                if (Apps.isGame(a)
                         && !emus.contains(a.packageName)) found.add(new Library.Found(id, r.loadLabel(pm).toString()));
             }
             int h = hash;

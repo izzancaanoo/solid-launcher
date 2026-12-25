@@ -9,6 +9,12 @@ Launcher para la AYN Thor: negro puro, sin dependencias y sin consumo mientras j
 Después se actualiza sola: mira si hay versión nueva como mucho cada 12 horas y la instala encima, sin perder nada.
 La primera vez pide permiso para instalar aplicaciones. Se puede desactivar en Menú → Ajustes.
 
+## Pantalla inferior
+
+Muestra todas las aplicaciones y pregunta en qué pantalla abrir cada una. Al abrir un juego arriba se queda en negro;
+un toque enseña el menú para abrir una app abajo y, si no se usa, a los 15 segundos vuelve a negro.
+Se puede desactivar en Menú → Ajustes.
+
 ## Desarrollo
 
 - **Publicar una versión:** `tools/release.sh 1.2 "Qué cambia"`

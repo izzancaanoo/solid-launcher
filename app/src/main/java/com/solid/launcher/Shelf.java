@@ -97,7 +97,7 @@ final class Shelf extends View {
     private List<Section> sections = new ArrayList<>();
     private String title = "", subtitle = "", status = "", empty = "", progress;
     private String[] hints = {};
-    private boolean root = true;
+    private boolean root = true, menu = true;
     private int sizeMode = 1;
 
     private int sel, prev = -1;
@@ -144,7 +144,7 @@ final class Shelf extends View {
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
                 if (e.getY() < header) {
-                    if (e.getX() > getWidth() - 72 * dp) host.menu();
+                    if (menu && e.getX() > getWidth() - 72 * dp) host.menu();
                     else if (!root && e.getX() < getWidth() / 2f) host.back();
                     return true;
                 }
@@ -191,6 +191,11 @@ final class Shelf extends View {
             status = s;
             invalidate();
         }
+    }
+
+    /** Quita el botón de menú (pantalla inferior). */
+    void hideMenu() {
+        menu = false;
     }
 
     /** Texto de tareas en curso, o null. */
@@ -634,7 +639,7 @@ final class Shelf extends View {
         // Menú
         float mx = w - pad - 18 * dp;
         fill.setColor(GRAY);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; menu && i < 3; i++)
             c.drawRoundRect(mx + (i == 2 ? 6 * dp : 0), y - (13 - i * 6) * dp, mx + 18 * dp, y - (11 - i * 6) * dp, dp, dp, fill);
 
         style(regular, 14, GRAY);

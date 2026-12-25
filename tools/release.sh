@@ -14,8 +14,8 @@ if ! grep -q "versionName '$version'" $gradle; then
     code=$(sed -nE 's/.*versionCode ([0-9]+)/\1/p' $gradle)
     sed -i -E "s/versionCode [0-9]+/versionCode $((code + 1))/; s/versionName '.*'/versionName '$version'/" $gradle
 fi
-./gradlew --console=plain -q testDebugUnitTest
-./gradlew --console=plain -q assembleRelease
+./gradlew --no-daemon --console=plain -q testDebugUnitTest
+./gradlew --no-daemon --console=plain -q assembleRelease
 
 # Con otra firma, Android rechazaría la actualización y habría que desinstalar.
 apk=app/build/outputs/apk/release/app-release.apk

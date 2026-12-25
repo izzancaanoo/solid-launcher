@@ -183,6 +183,10 @@ public class AppTest {
     }
 
     private void shot(String name) throws Exception {
+        shot(act, name);
+    }
+
+    private void shot(Activity act, String name) throws Exception {
         idle();
         android.view.View v = act.getWindow().getDecorView();
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
@@ -499,5 +503,129 @@ public class AppTest {
             Updater.api = real;
             s.close();
         }
+    }
+
+    private static int launchedOn(ShadowActivity.IntentForResult i) {
+        return i.options == null ? -1 : i.options.getInt("android.activity.launchDisplayId", -1);
+    }
+
+    private BottomActivity bottom;
+
+    private Object bottomField(String n) throws Exception {
+        java.lang.reflect.Field f = BottomActivity.class.getDeclaredField(n);
+        f.setAccessible(true);
+        return f.get(bottom);
+    }
+
+    private void tap(float x, float y) throws Exception {
+        long t = android.os.SystemClock.uptimeMillis();
+        for (int a : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(t, t + 20, a, x, y, 0);
+            bottom.dispatchTouchEvent(e);
+            e.recycle();
+        }
+        idle();
+    }
+
+    private void launchable(String pkg, String activity) throws Exception {
+        android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_MAIN);
+        f.addCategory(Intent.CATEGORY_LAUNCHER);
+        Shadow.<ShadowPackageManager>extract(RuntimeEnvironment.getApplication().getPackageManager())
+                .addIntentFilterForActivity(new ComponentName(pkg, activity), f);
+    }
+
+    @Test public void segundaPantalla() throws Exception {
+        launchable("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity");
+        launchable("com.retroarch.aarch64", "com.retroarch.browser.retroactivity.RetroActivityFuture");
+        launch();
+        assertNull(Launch.bottom(act));
+        int id = org.robolectric.shadows.ShadowDisplayManager.addDisplay("w496dp-h432dp-400dpi");
+        assertEquals(id, Launch.bottom(act).getDisplayId());
+        addRoot();
+        ShadowActivity top = Shadow.extract(act);
+
+        // Al abrir Solid se abre la de abajo, en su pantalla.
+        BottomActivity.showMenu(act, () -> true);
+        idle();
+        ShadowActivity.IntentForResult i = top.getNextStartedActivityForResult();
+        assertEquals(BottomActivity.class.getName(), i.intent.getComponent().getClassName());
+        assertEquals(id, launchedOn(i));
+
+        ActivityController<BottomActivity> c = Robolectric.buildActivity(BottomActivity.class, new Intent(),
+                android.app.ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
+        bottom = c.get();
+        c.setup();
+        idle();
+        assertFalse("no se cierra sola", bottom.isFinishing());
+        assertNotNull(bottomField("shelf"));
+        ShadowActivity low = Shadow.extract(bottom);
+
+        // Ya está viva: no se abre otra.
+        BottomActivity.showMenu(act, () -> true);
+        idle();
+        assertNull(top.getNextStartedActivityForResult());
+
+        // Sin juego: pregunta la pantalla y respeta la elección.
+        shot(bottom, "9_apps_abajo");
+        Shelf.Item app = ((Shelf) bottomField("shelf")).current();
+        assertNotNull(app);
+        for (int row = 0; row < 2; row++) {
+            bottom.open(app);
+            android.widget.ListView list = findList(ShadowDialog.getLatestDialog().getWindow().getDecorView());
+            list.getOnItemClickListener().onItemClick(list, null, row, row);
+            idle();
+            assertEquals(row == 0 ? 0 : id, launchedOn(low.getNextStartedActivityForResult()));
+        }
+
+        // Juego arriba: negro. Un toque enseña el menú sin abrir nada; el siguiente abre abajo sin preguntar.
+        act.open(new Shelf.Item(Shelf.COVER, game("psp", "Patapon"), "", null, null, 0));
+        idle();
+        assertEquals("org.ppsspp.ppsspp", top.getNextStartedActivityForResult().intent.getComponent().getPackageName());
+        assertNull("abajo, negro", bottomField("shelf"));
+        assertNull(bottomField("covers"));
+        tap(200, 300);
+        assertNotNull(bottomField("shelf"));
+        assertNull(low.getNextStartedActivityForResult());
+        bottom.open(((Shelf) bottomField("shelf")).current());
+        assertEquals(id, launchedOn(low.getNextStartedActivityForResult()));
+
+        // Sin tocarla, vuelve a negro.
+        Shadow.<ShadowLooper>extract(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(16));
+        assertNull(bottomField("shelf"));
+
+        // Se vuelve a Solid: menú otra vez.
+        BottomActivity.showMenu(act, () -> true);
+        idle();
+        assertNotNull(bottomField("shelf"));
+
+        // Sin foco no roba el mando; si el sistema se lo da, lo acepta.
+        int flag = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        bottom.onTopResumedActivityChanged(false);
+        assertTrue((bottom.getWindow().getAttributes().flags & flag) != 0);
+        bottom.onTopResumedActivityChanged(true);
+        assertEquals(0, bottom.getWindow().getAttributes().flags & flag);
+
+        // Un juego que se abre abajo no la pone en negro.
+        folder("psp").display = Launch.BOTTOM;
+        while (top.getNextStartedActivityForResult() != null) { }
+        act.open(new Shelf.Item(Shelf.COVER, game("psp", "Patapon"), "", null, null, 0));
+        idle();
+        assertEquals(id, launchedOn(top.getNextStartedActivityForResult()));
+        assertNotNull(bottomField("shelf"));
+
+        BottomActivity.setEnabled(act, false);
+        idle();
+        assertTrue(bottom.isFinishing());
+        assertFalse(BottomActivity.enabled(act));
+    }
+
+    private static android.widget.ListView findList(android.view.View v) {
+        if (v instanceof android.widget.ListView l) return l;
+        if (v instanceof android.view.ViewGroup g)
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.widget.ListView l = findList(g.getChildAt(i));
+                if (l != null) return l;
+            }
+        return null;
     }
 }

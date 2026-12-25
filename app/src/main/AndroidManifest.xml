@@ -43,6 +43,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Pantalla inferior. Con Solid como launcher principal, Android también la usa como inicio de esa pantalla. -->
+        <activity
+            android:name=".BottomActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:process=":bottom"
+            android:resizeableActivity="true"
+            android:taskAffinity="com.solid.launcher.bottom">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.SECONDARY_HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".Updater$Result"
             android:exported="false" />
