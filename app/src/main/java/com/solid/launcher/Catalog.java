@@ -44,6 +44,11 @@ final class Catalog {
     final Map<String, String[]> emus = new HashMap<>();
     private final Map<String, String> alias = new HashMap<>();
 
+    /** Ficheros que GameNative crea por cada juego instalado (dentro llevan su ID) y la tienda de cada uno. */
+    static final Map<String, String> NATIVE = Map.of("steam", "STEAM", "epic", "EPIC", "gog", "GOG",
+            "amazon", "AMAZON", "pcgame", "CUSTOM_GAME");
+    private static final Set<String> PC = Set.of("windows", "steam", "epic");
+
     private static Catalog instance;
 
     static synchronized Catalog get(Context c) {
@@ -83,6 +88,8 @@ final class Catalog {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+        // Sea cual sea la carpeta de PC que se elija en GameNative, sus juegos aparecen.
+        for (String id : new String[]{"windows", "steam", "epic", "pc", "dos"}) systems.get(id).ext.addAll(NATIVE.keySet());
         for (String id : systems.keySet()) alias.put(norm(id), id);
         String[] extra = {"3ds", "n3ds", "ds", "nds", "gamecube", "gc", "ngc", "gc", "ps1", "psx", "psone", "psx",
                 "playstation1", "psx", "vita", "psvita", "nsw", "switch", "ns", "switch", "dc", "dreamcast",
@@ -93,6 +100,16 @@ final class Catalog {
                 "winlator", "windows", "pcgames", "windows", "msdos", "dos", "neogeopocket", "ngp",
                 "neogeopocketcolor", "ngpc", "playstationportable", "psp"};
         for (int i = 0; i < extra.length; i += 2) alias.putIfAbsent(extra[i], extra[i + 1]);
+    }
+
+    /** Va en la carpeta PC, esté donde esté el fichero. */
+    static boolean pc(Library.Game g) {
+        return !g.folder.android() && (PC.contains(g.folder.system) || NATIVE.containsKey(Scanner.ext(g.id)));
+    }
+
+    /** Carpeta en la que puede haber juegos de PC. */
+    static boolean pc(Library.Folder f) {
+        return PC.contains(f.system) || "pc".equals(f.system) || "dos".equals(f.system);
     }
 
     /** Paquetes de todos los emuladores conocidos. */

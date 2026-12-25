@@ -45,7 +45,8 @@ import java.util.function.Consumer;
 
 public final class MainActivity extends Activity implements Shelf.Host {
     private static final int REQ_TREE = 1, REQ_IMAGE = 2;
-    private static final String HOME = "home", APPS = "apps", FAVS = "fav", ADD = "add", SEARCH = "search";
+    private static final String HOME = "home", APPS = "apps", FAVS = "fav", ADD = "add", SEARCH = "search",
+            PC = "pcgames", CONNECT = "connect";
     /** Margen para que el sistema reciba el estado de la actividad antes de terminar el proceso. */
     private static final long EXIT_DELAY = 2500;
 
@@ -129,6 +130,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         clock();
         shelf.invalidate();
         BottomActivity.showMenu(this, () -> started && !launched);
+        if (PC.equals(screen)) checkPc(); // Quizá se viene de instalar algo en GameNative.
     }
 
     @Override
@@ -188,6 +190,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         render(sel);
         Folder f = lib.find(s);
         if (f != null && f.tree != null) checkChanged(f);
+        if (PC.equals(s)) checkPc();
     }
 
     private void render() {
@@ -200,6 +203,12 @@ public final class MainActivity extends Activity implements Shelf.Host {
             case HOME -> home(sel);
             case APPS -> apps(sel);
             case FAVS -> games("Favoritos", favs(), sel, "Marca juegos con X y aparecerán aquí");
+            case PC -> {
+                List<Game> l = pcGames();
+                if (!l.isEmpty()) games("PC", l, sel, "");
+                else shelf.show("PC", "", false, List.of(new Section(null, Shelf.FOLDER, List.of(new Item(Shelf.FOLDER,
+                        CONNECT, "Conectar GameNative", "Una sola vez", "art:add", Look.color(PC))))), "", 0, "A", "Abrir");
+            }
             case SEARCH -> {
                 String q = query.toLowerCase(Locale.ROOT);
                 List<Game> l = new ArrayList<>();
@@ -212,7 +221,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 if (f == null) {
                     screen = HOME;
                     home(0);
-                } else games(f.name, f.visible(), sel, f.android() ? "Añade juegos desde Aplicaciones" : "Carpeta vacía");
+                } else games(f.name, f.own(), sel, f.android() ? "Añade juegos desde Aplicaciones" : "Carpeta vacía");
             }
         }
     }
@@ -237,32 +246,28 @@ public final class MainActivity extends Activity implements Shelf.Host {
         List<Item> tiles = new ArrayList<>();
         List<Game> favs = favs();
         if (!favs.isEmpty()) tiles.add(tile(FAVS, "Favoritos", favs, "fav"));
+        if (showPc()) {
+            List<Game> l = pcGames();
+            tiles.add(l.isEmpty() ? new Item(Shelf.FOLDER, PC, "PC", "GameNative", "art:" + PC, Look.color(PC)) : tile(PC, "PC", l, PC));
+        }
         boolean any = false;
         for (Folder f : lib.folders) {
             if (f.android()) continue;
             any = true;
-            List<Game> l = f.visible();
+            List<Game> l = f.own();
             if (!f.hidden && !l.isEmpty()) tiles.add(tile(f, f.name, l, f.system));
         }
-        if (!any) tiles.add(new Item(Shelf.FOLDER, ADD, "Añadir carpeta de ROMs", "Empieza por aquí", null, 0xFF6E7BFF));
+        if (!any) tiles.add(new Item(Shelf.FOLDER, ADD, "Añadir carpeta de ROMs", "Empieza por aquí", "art:add", Look.color(ADD)));
         Folder a = lib.find(Library.ANDROID);
         if (a != null && !a.hidden && !a.visible().isEmpty()) tiles.add(tile(a, a.name, a.visible(), "android"));
-        tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", null, Look.color("apps")));
+        tiles.add(new Item(Shelf.FOLDER, APPS, "Aplicaciones", "Todas las apps", "art:apps", Look.color("apps")));
         s.add(new Section(recent.isEmpty() ? null : "Carpetas", Shelf.FOLDER, tiles));
         shelf.show("Solid", total == 0 ? "" : total + " juegos", true, s, null, sel,
                 "A", "Abrir", "Y", "Opciones", "START", "Menú");
     }
 
     private static Item tile(Object data, String name, List<Game> l, String system) {
-        Item i = new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", null, Look.color(system));
-        i.fan = new String[Math.min(3, l.size())];
-        int n = 0;
-        for (Game g : l) {
-            if (n == i.fan.length) break;
-            if (g.cover != null) i.fan[n++] = g.cover;
-        }
-        if (n == 0 && l.get(0).folder.android()) for (Game g : l) if (n < i.fan.length) i.fan[n++] = "app:" + g.id;
-        return i;
+        return new Item(Shelf.FOLDER, data, name, l.size() == 1 ? "1 juego" : l.size() + " juegos", "art:" + system, Look.color(system));
     }
 
     private static List<Item> items(List<Game> l) {
@@ -358,7 +363,8 @@ public final class MainActivity extends Activity implements Shelf.Host {
         }
         List<String> l = new ArrayList<>();
         if (!favs().isEmpty()) l.add(FAVS);
-        for (Folder f : lib.folders) if (!f.hidden && !f.android() && !f.visible().isEmpty()) l.add(f.id);
+        if (showPc()) l.add(PC);
+        for (Folder f : lib.folders) if (!f.hidden && !f.android() && !f.own().isEmpty()) l.add(f.id);
         Folder a = lib.find(Library.ANDROID);
         if (a != null && !a.hidden && !a.visible().isEmpty()) l.add(a.id);
         l.add(APPS);
@@ -380,10 +386,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (d instanceof Folder f) go(f.id, 0);
         else if (d instanceof Game g) play(g);
         else if (d instanceof App a) {
-            if (Launch.bottom(this) != null) Apps.askScreen(this, a, n -> openApp(a, n)).show();
+            if (Launch.bottom(this) != null) new ScreenPicker(this, a, n -> openApp(a, n)).show();
             else openApp(a, Launch.AUTO);
         } else if (d instanceof Sgdb.Grid g) applyGrid(g);
         else if (ADD.equals(d)) pickFolder();
+        else if (CONNECT.equals(d)) connect();
         else go((String) d, 0);
     }
 
@@ -393,6 +400,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         if (d instanceof Game g) gameMenu(g);
         else if (d instanceof Folder f) folderMenu(f);
         else if (d instanceof App a) appMenu(a);
+        else if (PC.equals(d)) pcMenu();
         else menu();
     }
 
@@ -504,7 +512,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 p.show();
             });
         }
-        s.row("Descargar carátulas que faltan", null, () -> downloadCovers(f.visible()));
+        s.row("Descargar carátulas que faltan", null, () -> downloadCovers(f.own()));
         s.row("Cambiar nombre", null, () -> Sheet.ask(this, "Nombre de la carpeta", f.name, t -> {
             if (t.isEmpty()) return;
             f.name = t;
@@ -564,6 +572,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
         }
         Folder cur = lib.find(screen);
         Sheet s = new Sheet(this, "Menú");
+        if (PC.equals(screen)) s.row("Opciones de PC", null, this::pcMenu);
         if (cur != null) s.row("Opciones de " + cur.name, null, () -> folderMenu(cur));
         s.row("Buscar juego", "SELECT", this::search);
         s.row("Añadir carpeta", null, this::pickFolder);
@@ -604,8 +613,10 @@ public final class MainActivity extends Activity implements Shelf.Host {
         toggle(s, "Intercambiar A y B", "swap", false);
         List<Folder> hidden = new ArrayList<>();
         for (Folder f : lib.folders) if (f.hidden) hidden.add(f);
-        if (!hidden.isEmpty()) s.row("Mostrar carpetas ocultas", String.valueOf(hidden.size()), () -> {
+        boolean pc = prefs.getBoolean("pcHidden", false);
+        if (!hidden.isEmpty() || pc) s.row("Mostrar carpetas ocultas", String.valueOf(hidden.size() + (pc ? 1 : 0)), () -> {
             for (Folder f : hidden) f.hidden = false;
+            prefs.edit().remove("pcHidden").apply();
             save();
             render();
         });
@@ -948,7 +959,76 @@ public final class MainActivity extends Activity implements Shelf.Host {
             shelf.setProgress(null);
             save();
             render();
+            pcCovers();
         }));
+    }
+
+    // ---- PC (GameNative) ----
+
+    private List<Game> pcGames() {
+        List<Game> l = new ArrayList<>();
+        for (Folder f : lib.folders) for (Game g : f.games) if (g.visible() && Catalog.pc(g)) l.add(g);
+        l.sort(Comparator.comparing(Game::title, String.CASE_INSENSITIVE_ORDER));
+        return l;
+    }
+
+    private boolean showPc() {
+        return !prefs.getBoolean("pcHidden", false) && (!pcGames().isEmpty() || Launch.gameNative(this) != null);
+    }
+
+    private void checkPc() {
+        refreshRoots(); // GameNative puede acabar de crear la carpeta.
+        for (Folder f : lib.folders) if (f.tree != null && !lib.roots.contains(f.tree) && Catalog.pc(f)) checkChanged(f);
+    }
+
+    /** Los de Steam tienen carátula oficial sin clave; se bajan solas al aparecer el juego. */
+    private void pcCovers() {
+        List<Game> l = pcGames();
+        l.removeIf(g -> g.cover != null || g.tried || !"steam".equals(Scanner.ext(g.id)));
+        if (!l.isEmpty() && started && !batchRunning) download(l, true);
+    }
+
+    private void pcMenu() {
+        Sheet s = new Sheet(this, "PC");
+        if (Launch.gameNative(this) != null) {
+            s.row("Abrir GameNative", null, this::openGameNative);
+            s.row("Conectar GameNative", null, this::connect);
+        }
+        List<Game> l = pcGames();
+        if (!l.isEmpty()) s.row("Descargar carátulas que faltan", null, () -> downloadCovers(l));
+        List<Folder> scan = romFolders();
+        scan.removeIf(f -> !Catalog.pc(f));
+        if (!scan.isEmpty()) s.row("Volver a escanear", null, () -> rescan(scan));
+        s.row("Ocultar carpeta", null, () -> {
+            prefs.edit().putBoolean("pcHidden", true).apply();
+            go(HOME, homeSel);
+        });
+        s.show();
+    }
+
+    private void openGameNative() {
+        Intent i = getPackageManager().getLaunchIntentForPackage(Launch.gameNative(this).getPackageName());
+        if (i != null) start(i, null, false);
+    }
+
+    /** GameNative no deja que otras apps lean su lista: hay que pedirle una vez que la exporte. */
+    private void connect() {
+        if (romFolders().isEmpty()) {
+            toast("Añade primero tu carpeta de ROMs");
+            pickFolder();
+            return;
+        }
+        String path = null;
+        for (Folder f : lib.folders) if ("windows".equals(f.system)) path = Scanner.path(f.id);
+        if (path == null) {
+            String root = lib.roots.isEmpty() ? null : Scanner.path(DocumentsContract.getTreeDocumentId(Uri.parse(lib.roots.get(0))));
+            path = (root == null ? "tu carpeta de ROMs" : root) + "/windows";
+        }
+        new Sheet(this, "Conectar GameNative")
+                .row("1.  En GameNative: Ajustes → Interfaz → Sincronización de frontend", null, this::openGameNative)
+                .row("2.  En Steam, y en las demás tiendas que uses, elige la carpeta\n" + path, null, this::openGameNative)
+                .row("3.  Vuelve a Solid: cada juego que instales aparecerá aquí solo", null, this::openGameNative)
+                .row("Abrir GameNative", null, this::openGameNative).show();
     }
 
     // ---- Juegos Android ----
@@ -1045,6 +1125,11 @@ public final class MainActivity extends Activity implements Shelf.Host {
             toast("No falta ninguna carátula");
             return;
         }
+        download(todo, false);
+    }
+
+    /** quiet: en segundo plano, sin avisos. */
+    private void download(List<Game> todo, boolean quiet) {
         String key = key();
         int id = ++batch;
         batchRunning = true;
@@ -1057,9 +1142,10 @@ public final class MainActivity extends Activity implements Shelf.Host {
             for (int n = 0; n < todo.size() && id == batch; n++) {
                 Game g = todo.get(n);
                 String file = null;
-                boolean tried = true;
+                boolean tried = !key.isEmpty();
                 try {
-                    List<Sgdb.Match> m = Sgdb.search(key, names.get(n));
+                    file = steamCover(g);
+                    List<Sgdb.Match> m = file != null || key.isEmpty() ? List.of() : Sgdb.search(key, names.get(n));
                     if (!m.isEmpty()) {
                         List<Sgdb.Grid> grids = Sgdb.grids(key, m.get(0).id());
                         if (!grids.isEmpty()) file = covers.store(Sgdb.download(grids.get(0).thumb()));
@@ -1099,9 +1185,18 @@ public final class MainActivity extends Activity implements Shelf.Host {
                 shelf.setProgress(null);
                 save();
                 render();
-                if (started) toast(msg);
+                if (started && !quiet) toast(msg);
             });
         }, "covers").start();
+    }
+
+    private String steamCover(Game g) {
+        if (!"steam".equals(Scanner.ext(g.id))) return null;
+        try {
+            return covers.store(Sgdb.download(Sgdb.steamCover(Launch.nativeId(this, g))));
+        } catch (IOException | RuntimeException | Launch.Failure e) {
+            return null; // Los más nuevos no la tienen ahí: queda SteamGridDB.
+        }
     }
 
     private void pickCover(Game g) {

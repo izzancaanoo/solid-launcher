@@ -15,6 +15,11 @@ Muestra todas las aplicaciones y pregunta en qué pantalla abrir cada una. Al ab
 un toque enseña el menú para abrir una app abajo y, si no se usa, a los 15 segundos vuelve a negro.
 Se puede desactivar en Menú → Ajustes.
 
+## PC (GameNative)
+
+La carpeta PC reúne los juegos instalados en GameNative y los abre directamente. Se conecta una vez: en GameNative,
+Ajustes → Interfaz → Sincronización de frontend, elige `ROMs/windows` para cada tienda. Los de Steam traen su carátula sola.
+
 ## Desarrollo
 
 - **Publicar una versión:** `tools/release.sh 1.2 "Qué cambia"`

@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.IntConsumer;
 
 /** Aplicaciones instaladas; lo comparten la pantalla principal y la inferior. */
 final class Apps {
@@ -63,13 +62,6 @@ final class Apps {
 
     static Intent uninstall(App a) {
         return new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", a.pkg, null));
-    }
-
-    /** Pregunta en qué pantalla abrirla: Launch.TOP o Launch.BOTTOM. */
-    static Sheet askScreen(Context c, App a, IntConsumer open) {
-        return new Sheet(c, "Abrir " + a.label + " en")
-                .row("Pantalla superior", null, () -> open.accept(Launch.TOP))
-                .row("Pantalla inferior", null, () -> open.accept(Launch.BOTTOM));
     }
 
     static boolean start(Context c, Intent i, int display) {

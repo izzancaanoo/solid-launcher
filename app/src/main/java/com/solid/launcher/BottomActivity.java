@@ -2,6 +2,7 @@ package com.solid.launcher;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -41,7 +42,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
     private Covers covers;
     /** null mientras está en negro. */
     private Shelf shelf;
-    private Sheet sheet;
+    private Dialog sheet;
     private boolean game, focused, visible, swallow;
     private int load;
 
@@ -127,7 +128,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
             return;
         }
         // Guardado en disco: si Android la reinicia por falta de RAM, tiene que volver en negro, no con el menú.
-        game = getSharedPreferences("bottom", MODE_PRIVATE).getBoolean(GAME, false);
+        game = playing(this);
         focusable(false);
         Sheet.immersive(getWindow());
         IntentFilter f = new IntentFilter(ACTION);
@@ -167,6 +168,10 @@ public final class BottomActivity extends Activity implements Shelf.Host {
                 // No llegó a registrarse.
             }
         }
+    }
+
+    static boolean playing(Context c) {
+        return c.getSharedPreferences("bottom", MODE_PRIVATE).getBoolean(GAME, false);
     }
 
     private void playing(boolean on) {
@@ -284,7 +289,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         Apps.App a = (Apps.App) i.data;
         // Con un juego arriba, lo normal es querer la app aquí; la otra opción sigue en la pulsación larga.
         if (game) launch(a, Launch.BOTTOM);
-        else show(Apps.askScreen(this, a, d -> launch(a, d)));
+        else show(new ScreenPicker(this, a, d -> launch(a, d)));
     }
 
     @Override
@@ -297,7 +302,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
                 .row("Desinstalar", null, () -> Apps.start(this, Apps.uninstall(a), Launch.BOTTOM)));
     }
 
-    private void show(Sheet s) {
+    private void show(Dialog s) {
         sheet = s;
         if (!focused) s.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         s.show();

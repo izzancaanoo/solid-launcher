@@ -69,6 +69,13 @@ final class Library {
             return l;
         }
 
+        /** Los que se ven en esta carpeta: los de PC tienen la suya. */
+        List<Game> own() {
+            List<Game> l = visible();
+            l.removeIf(Catalog::pc);
+            return l;
+        }
+
         boolean android() {
             return ANDROID.equals(id);
         }
@@ -212,7 +219,7 @@ final class Library {
         int dot = file.lastIndexOf('.');
         String s = dot > 0 ? file.substring(0, dot) : file;
         String t = TAGS.matcher(s).replaceAll("");
-        t = NUMBER.matcher(t).replaceFirst("").replace('_', ' ').trim();
+        t = NUMBER.matcher(t).replaceFirst("").replaceAll("[™®©]", "").replaceAll("[_\\s]+", " ").trim();
         t = THE.matcher(t).replaceFirst("$2 $1$3").trim();
         return t.isEmpty() ? s : t;
     }

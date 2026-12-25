@@ -117,7 +117,7 @@ final class Covers {
         pool.allowCoreThreadTimeOut(true);
     }
 
-    /** Claves: nombre de fichero de carátula, "app:paquete/actividad" o "https://…". */
+    /** Claves: nombre de fichero de carátula, "app:paquete/actividad", "art:sistema" o "https://…". */
     Img get(String key, int width) {
         if (key == null) return null;
         String id = key + "@" + width;
@@ -149,6 +149,13 @@ final class Covers {
             Bitmap b = Bitmap.createBitmap(width, width, Bitmap.Config.ARGB_8888);
             d.setBounds(0, 0, width, width);
             d.draw(new Canvas(b));
+            Bitmap hw = b.copy(Bitmap.Config.HARDWARE, false);
+            b.recycle();
+            return hw;
+        }
+        if (key.startsWith("art:")) {
+            Bitmap b = Bitmap.createBitmap(width, width * Art.H / Art.W, Bitmap.Config.ARGB_8888);
+            Art.draw(new Canvas(b), key.substring(4), width);
             Bitmap hw = b.copy(Bitmap.Config.HARDWARE, false);
             b.recycle();
             return hw;

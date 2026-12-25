@@ -18,6 +18,7 @@ import java.util.List;
 /** Cliente mínimo de SteamGridDB (API v2). Bloqueante: usar fuera del hilo principal. */
 final class Sgdb {
     static String base = "https://www.steamgriddb.com/api/v2/";
+    static String steam = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
     private static final int MAX_BYTES = 12 << 20;
 
     record Match(int id, String name) {}
@@ -85,6 +86,11 @@ final class Sgdb {
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Carátula oficial de Steam: no necesita clave. */
+    static String steamCover(int app) {
+        return steam + app + "/library_600x900.jpg";
     }
 
     static byte[] download(String url) throws IOException {

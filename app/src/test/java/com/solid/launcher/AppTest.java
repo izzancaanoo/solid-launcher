@@ -89,7 +89,8 @@ public class AppTest {
         }
 
         static InputStream open(String id) {
-            return new ByteArrayInputStream((id.endsWith(".m3u") ? "FF7 (Disc 1).chd\nFF7 (Disc 2).chd\n" : "PCSE00001\n").getBytes());
+            return new ByteArrayInputStream((id.endsWith(".m3u") ? "FF7 (Disc 1).chd\nFF7 (Disc 2).chd\n"
+                    : id.endsWith(".steam") ? "374320" : id.endsWith(".epic") ? "77" : "PCSE00001\n").getBytes());
         }
     }
 
@@ -100,7 +101,7 @@ public class AppTest {
     private MainActivity act;
 
     @Before public void setup() {
-        Updater.api = "http://127.0.0.1:1/";
+        Updater.api = Sgdb.steam = "http://127.0.0.1:1/";
         android.content.pm.ProviderInfo info = new android.content.pm.ProviderInfo();
         info.authority = AUTH;
         Robolectric.buildContentProvider(Storage.class).create(info);
@@ -117,16 +118,18 @@ public class AppTest {
                 "switch/Zelda/Zelda + DLC.xci", "switch/dlc/Hades Extra.nsp", "switch/Updates/Hades 1.2.nsp",
                 "switch/DLC & Updates/otro.nsp", "switch/Zelda/update/Zelda 1.6.nsp", "switch/Metroid [DLC].nsp",
                 "psvita/Gravity Rush.psvita", "gba/systeminfo.txt", "saves/x.sav"};
-        for (String f : files) {
-            String id = ROOT + "/" + f;
-            Storage.FILES.add(id);
-            Shadow.<ShadowContentResolver>extract(RuntimeEnvironment.getApplication().getContentResolver())
-                    .registerInputStreamSupplier(DocumentsContract.buildDocumentUriUsingTree(tree, id), () -> Storage.open(id));
-        }
+        for (String f : files) file(f);
         install("org.ppsspp.ppsspp", "org.ppsspp.ppsspp.PpssppActivity");
         install("com.retroarch.aarch64", "com.retroarch.browser.retroactivity.RetroActivityFuture");
         install("org.vita3k.emulator", "org.vita3k.emulator.Emulator");
         install("dev.eden.eden_emulator", "org.yuzu.yuzu_emu.activities.EmulationActivity");
+    }
+
+    private void file(String f) {
+        String id = ROOT + "/" + f;
+        Storage.FILES.add(id);
+        Shadow.<ShadowContentResolver>extract(RuntimeEnvironment.getApplication().getContentResolver())
+                .registerInputStreamSupplier(DocumentsContract.buildDocumentUriUsingTree(tree, id), () -> Storage.open(id));
     }
 
     private void install(String pkg, String activity) {
@@ -371,6 +374,7 @@ public class AppTest {
         t.setDaemon(true);
         t.start();
         Sgdb.base = host + "/";
+        Sgdb.steam = host + "/steam/";
         return s;
     }
 
@@ -385,6 +389,13 @@ public class AppTest {
                         + "{\"name\":\"solid.apk\",\"browser_download_url\":\"" + host + "/apk\"}]}").getBytes();
             } else if (path.equals("/apk")) {
                 body = "esto no es un apk".getBytes();
+            } else if (path.startsWith("/steam/") && !path.startsWith("/steam/374320/")) {
+                code = 404;
+                body = new byte[0];
+            } else if (path.startsWith("/steam/")) {
+                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                art(3).compress(Bitmap.CompressFormat.PNG, 100, png);
+                body = png.toByteArray();
             } else if (path.startsWith("/img/")) {
                 ByteArrayOutputStream png = new ByteArrayOutputStream();
                 art(Integer.parseInt(path.substring(5))).compress(Bitmap.CompressFormat.PNG, 100, png);
@@ -571,8 +582,13 @@ public class AppTest {
         assertNotNull(app);
         for (int row = 0; row < 2; row++) {
             bottom.open(app);
-            android.widget.ListView list = findList(ShadowDialog.getLatestDialog().getWindow().getDecorView());
-            list.getOnItemClickListener().onItemClick(list, null, row, row);
+            Dialog ask = ShadowDialog.getLatestDialog();
+            assertTrue(ask instanceof ScreenPicker && ask.isShowing());
+            idle();
+            if (row == 0) shot(ask, "10_pantalla_abajo");
+            for (int k : row == 0 ? new int[]{KeyEvent.KEYCODE_BUTTON_A} : new int[]{KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_A})
+                for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) ask.dispatchKeyEvent(new KeyEvent(a, k));
+            assertFalse(ask.isShowing());
             idle();
             assertEquals(row == 0 ? 0 : id, launchedOn(low.getNextStartedActivityForResult()));
             // Un emulador arriba también es jugar; abajo, no.
@@ -632,13 +648,105 @@ public class AppTest {
         assertFalse(BottomActivity.enabled(act));
     }
 
-    private static android.widget.ListView findList(android.view.View v) {
-        if (v instanceof android.widget.ListView l) return l;
-        if (v instanceof android.view.ViewGroup g)
-            for (int i = 0; i < g.getChildCount(); i++) {
-                android.widget.ListView l = findList(g.getChildAt(i));
-                if (l != null) return l;
-            }
-        return null;
+    private void shot(Dialog d, String name) throws Exception {
+        android.view.View v = d.getWindow().getDecorView();
+        Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        save(b, name);
+    }
+
+    @Test public void selectorDePantallaTactil() throws Exception {
+        launch();
+        int[] got = {0};
+        ScreenPicker p = new ScreenPicker(act, new Apps.App("org.ppsspp.ppsspp/org.ppsspp.ppsspp.PpssppActivity", "PPSSPP",
+                "org.ppsspp.ppsspp", true), n -> got[0] = n);
+        p.show();
+        idle();
+        shot(p, "11_pantalla");
+        android.view.View v = p.getWindow().getDecorView();
+        for (int a : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP})
+            v.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, a, v.getWidth() * .62f, v.getHeight() * .55f, 0));
+        assertEquals(Launch.BOTTOM, got[0]);
+        assertFalse(p.isShowing());
+    }
+
+    @Test public void carpetaPcDeGameNative() throws Exception {
+        ServerSocket server = server();
+        try {
+            launch();
+            addRoot();
+            assertFalse("sin GameNative no hay carpeta PC", call("showPc"));
+            install("app.gamenative", "app.gamenative.MainActivity");
+            assertTrue(call("showPc"));
+            call("go", "pcgames");
+            shot("12_pc_vacia");
+            act.open(((Shelf) field("shelf")).current());
+            idle();
+            shot(ShadowDialog.getLatestDialog(), "13_pc_conectar");
+            ShadowDialog.getLatestDialog().dismiss();
+
+            // GameNative exporta; da igual a qué carpeta de PC.
+            file("windows/DARK SOULS™ III.steam");
+            file("windows/Hades_ II.epic");
+            file("pc/Portal.steam");
+            file("pc/Doom.exe");
+            Storage.mtime++;
+            act.onStop();
+            act.onStart();
+            idle();
+            @SuppressWarnings("unchecked") List<Library.Game> l = (List<Library.Game>) result("pcGames");
+            assertEquals(List.of("DARK SOULS III", "Hades II", "Portal"), l.stream().map(Library.Game::title).collect(Collectors.toList()));
+            assertEquals(1, folder("pc").own().size());
+            for (int i = 0; i < 60 && l.get(2).cover == null; i++) idle();
+            assertNotNull("carátula de Steam sin clave", l.get(0).cover);
+            assertNull(l.get(1).cover);
+            shot("14_pc");
+
+            Intent i = Launch.intent(act, l.get(0));
+            assertEquals("app.gamenative.LAUNCH_GAME", i.getAction());
+            assertEquals(new ComponentName("app.gamenative", "app.gamenative.MainActivity"), i.getComponent());
+            assertEquals(374320, i.getIntExtra("app_id", 0));
+            assertEquals("STEAM", i.getStringExtra("game_source"));
+            i = Launch.intent(act, l.get(1));
+            assertEquals(77, i.getIntExtra("app_id", 0));
+            assertEquals("EPIC", i.getStringExtra("game_source"));
+        } finally {
+            server.close();
+        }
+    }
+
+    private Object result(String name) throws Exception {
+        java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod(name);
+        m.setAccessible(true);
+        return m.invoke(act);
+    }
+
+    private boolean call(String name) throws Exception { return (Boolean) result(name); }
+
+    private void call(String name, String screen) throws Exception {
+        java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod(name, String.class, int.class);
+        m.setAccessible(true);
+        m.invoke(act, screen, 0);
+        idle();
+    }
+
+    @Test public void ilustraciones() throws Exception {
+        launch();
+        List<String> ids = new ArrayList<>(List.of("pcgames", "fav", "apps", "add", "android", "switch", "n3ds", "nds", "gb", "gbc",
+                "gba", "psp", "psvita", "wiiu", "wii", "gc", "n64", "nes", "snes", "psx", "ps2", "ps4", "dreamcast", "saturn",
+                "megadrive", "gamegear", "arcade", "neogeo", "xbox", "xbox360", "dos", "c64", "pico8"));
+        int cols = 7, w = 330, h = w * Art.H / Art.W;
+        Bitmap b = Bitmap.createBitmap(cols * (w + 30), (ids.size() + cols - 1) / cols * (h + 30), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(android.graphics.Color.BLACK);
+        for (int i = 0; i < ids.size(); i++) {
+            c.save();
+            c.translate(i % cols * (w + 30) + 15, i / cols * (h + 30) + 15);
+            Art.draw(c, ids.get(i), w);
+            c.restore();
+        }
+        save(b, "15_ilustraciones");
+        // Todos los sistemas del catálogo tienen la suya.
+        for (String id : Catalog.get(act).systems.keySet()) Art.draw(new Canvas(Bitmap.createBitmap(110, 76, Bitmap.Config.ARGB_8888)), id, 110);
     }
 }

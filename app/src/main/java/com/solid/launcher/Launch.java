@@ -97,11 +97,44 @@ final class Launch {
             grant(i, uri);
             return i;
         }
+        if (choice == null || choice.startsWith("GameNative")) {
+            Intent i = gameNative(c, g);
+            if (i != null) return i;
+        }
         List<Target> list = available(c, g.folder.system);
         if (list.isEmpty()) return null;
         Target t = list.get(0);
         if (choice != null) for (Target x : list) if (x.cmd.title().equals(choice)) t = x;
         return build(c, g, t);
+    }
+
+    /** GameNative, si está instalado. */
+    static ComponentName gameNative(Context c) {
+        ComponentName cn = new ComponentName("app.gamenative", "app.gamenative.MainActivity");
+        try {
+            c.getPackageManager().getActivityInfo(cn, 0);
+            return cn;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
+    /** El mismo intent que usan los accesos directos de GameNative: abre el juego sin pasar por su menú. */
+    private static Intent gameNative(Context c, Library.Game g) throws Failure {
+        String store = Catalog.NATIVE.get(Scanner.ext(g.id));
+        ComponentName cn = store == null ? null : gameNative(c);
+        if (cn == null) return null;
+        return new Intent("app.gamenative.LAUNCH_GAME").setComponent(cn).putExtra("app_id", nativeId(c, g))
+                .putExtra("game_source", store).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    }
+
+    /** ID de la tienda guardado en el fichero. */
+    static int nativeId(Context c, Library.Game g) throws Failure {
+        try {
+            return Integer.parseInt(read(c, uri(g, g.id), Scanner.leaf(g.id)));
+        } catch (NumberFormatException e) {
+            throw new Failure("El fichero del juego no contiene su ID. Vuelve a sincronizar en GameNative");
+        }
     }
 
     private static Intent build(Context c, Library.Game g, Target t) throws Failure {

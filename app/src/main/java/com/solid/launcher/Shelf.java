@@ -36,8 +36,6 @@ final class Shelf extends View {
         final String title, sub, img;
         final int color;
         boolean fav;
-        /** Carátulas en abanico de las carpetas (puede contener null). */
-        String[] fan;
         private String fit;
         private float fitW;
         private StaticLayout art;
@@ -254,7 +252,7 @@ final class Shelf extends View {
             s.cols = Math.max(1, Math.round((w + gap) / (want + gap)));
             s.tileW = (w - gap * (s.cols - 1)) / s.cols;
             s.tileH = switch (s.type) {
-                case FOLDER -> 104 * dp;
+                case FOLDER -> 116 * dp;
                 case APP -> s.tileW;
                 default -> s.tileW * 1.5f;
             };
@@ -575,44 +573,18 @@ final class Shelf extends View {
 
     private void folder(Canvas c, Item it, float x, float y, float w, float h, float r) {
         card(c, x, y, w, h, r, it.color);
-        c.save();
-        c.clipRect(x, y, x + w, y + h - dp);
-        float fw = 50 * dp, fh = 75 * dp;
-        float cx = x + w - fw - 12 * dp, cy = y + 24 * dp;
-        if (it.fan != null) {
-            for (int i = it.fan.length - 1; i >= 0; i--) {
-                c.save();
-                c.rotate(i == 0 ? 0 : i == 1 ? 9 : -9, cx + fw / 2, cy + fh * 1.5f);
-                String key = it.fan[i];
-                boolean icon = key != null && key.startsWith("app:");
-                Covers.Img img = covers.get(key, (int) ((icon ? 34 : 56) * dp));
-                // Filete negro para separar unas de otras.
-                fill.setColor(Color.BLACK);
-                c.drawRoundRect(cx - 2 * dp, cy - 2 * dp, cx + fw + 2 * dp, cy + fh + 2 * dp, 7 * dp, 7 * dp, fill);
-                if (img != null && !icon) image(c, img, cx, cy, fw, fh, 5 * dp);
-                else {
-                    card(c, cx, cy, fw, fh, 5 * dp, it.color);
-                    if (img != null) image(c, img, cx + 8 * dp, cy + 14 * dp, 34 * dp, 34 * dp, 8 * dp);
-                }
-                c.restore();
-            }
+        // La ilustración del sistema, abajo a la derecha; el nombre va encima, a todo lo ancho.
+        float ah = 70 * dp, aw = ah * Art.W / Art.H;
+        Covers.Img img = covers.get(it.img, (int) aw);
+        if (img != null) image(c, img, x + w - aw - 10 * dp, y + h - ah - 9 * dp, aw, ah, 0);
+        style(bold, 16, Color.WHITE);
+        if (it.fit == null || it.fitW != w) {
+            it.fit = TextUtils.ellipsize(it.title, text, w - 26 * dp, TextUtils.TruncateAt.END).toString();
+            it.fitW = w;
         }
-        c.restore();
-        float tw = w - 14 * dp - (it.fan == null ? 14 * dp : fw + 34 * dp);
-        if (it.art == null || it.art.getWidth() != (int) tw) {
-            TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            p.setTypeface(bold);
-            p.setTextSize(17 * dp);
-            p.setColor(Color.WHITE);
-            it.art = StaticLayout.Builder.obtain(it.title, 0, it.title.length(), p, Math.max(1, (int) tw))
-                    .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build();
-        }
-        c.save();
-        c.translate(x + 14 * dp, y + 13 * dp);
-        it.art.draw(c);
-        c.restore();
+        c.drawText(it.fit, x + 14 * dp, y + 25 * dp, text);
         style(regular, 12, GRAY);
-        c.drawText(it.sub, x + 14 * dp, y + h - 15 * dp, text);
+        c.drawText(it.sub, x + 14 * dp, y + h - 13 * dp, text);
     }
 
     private void drawEmpty(Canvas c) {

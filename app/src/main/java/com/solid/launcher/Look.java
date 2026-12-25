@@ -71,7 +71,8 @@ final class Look {
             case "arcade": case "mame": case "fbneo": return 0xFFFFC53D;
             case "neogeo": return 0xFFFFB020;
             case "xbox": case "xbox360": return 0xFF6CCB3F;
-            case "steam": case "windows": return 0xFF58B4F0;
+            case "add": return 0xFF6E7BFF;
+            case "steam": case "windows": case "epic": case "pcgames": return 0xFF58B4F0;
             case "android": case "androidgames": return 0xFF3DDC84;
             case "fav": return 0xFFFFD257;
             case "apps": return 0xFF5C5F6B;
