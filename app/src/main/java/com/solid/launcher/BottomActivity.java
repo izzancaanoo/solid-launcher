@@ -14,6 +14,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
 import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -150,6 +152,25 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         // También al cerrar una app de esta pantalla: si se sigue jugando arriba, vuelve a negro.
         if (game) sleep();
         else wake();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        getWindow().getDecorView().post(this::claimKeyboard); // después de que la ventana exista
+    }
+
+    /**
+     * La Thor dibuja el teclado sobre una ventana concreta de esta pantalla, y si se recrea sigue apuntando a la antigua:
+     * el teclado consta como abierto pero no se ve. Lo corrige al cambiar "second_create", que el sistema intenta
+     * escribir en nombre del launcher, pero solo se lo permite a los de fábrica. Basta con avisar del cambio.
+     */
+    private void claimKeyboard() {
+        try {
+            getContentResolver().notifyChange(Settings.System.getUriFor("second_create"), null);
+        } catch (RuntimeException e) {
+            Log.w("Solid", "No se pudo reclamar el teclado", e);
+        }
     }
 
     @Override
