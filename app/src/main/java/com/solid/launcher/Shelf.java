@@ -1,0 +1,672 @@
+package com.solid.launcher;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.TextUtils;
+import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.OverScroller;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Toda la interfaz en una sola vista: secciones de carpetas, carátulas e iconos.
+ * Solo dibuja lo visible y solo se repinta cuando algo cambia; en reposo no genera ni un frame.
+ */
+final class Shelf extends View {
+    static final int FOLDER = 0, COVER = 1, APP = 2;
+
+    static final class Item {
+        final int type;
+        final Object data;
+        final String title, sub, img;
+        final int color;
+        boolean fav;
+        /** Carátulas en abanico de las carpetas (puede contener null). */
+        String[] fan;
+        private String fit;
+        private float fitW;
+        private StaticLayout art;
+
+        Item(int type, Object data, String title, String sub, String img, int color) {
+            this.type = type;
+            this.data = data;
+            this.title = title;
+            this.sub = sub;
+            this.img = img;
+            this.color = color;
+        }
+    }
+
+    static final class Section {
+        final String title;
+        final int type;
+        final List<Item> items;
+        private int cols;
+        private float top, tileW, tileH, rowH;
+
+        Section(String title, int type, List<Item> items) {
+            this.title = title;
+            this.type = type;
+            this.items = items;
+        }
+
+        private int rows() {
+            return (items.size() + cols - 1) / cols;
+        }
+    }
+
+    interface Host {
+        void open(Item i);
+
+        void options(Item i);
+
+        void menu();
+
+        void back();
+    }
+
+    private static final int GRAY = 0xFF8B8B95, DIM = 0xFF5A5A63, LINE = 0xFF222227;
+
+    private final Host host;
+    private final Covers covers;
+    private final float dp;
+    private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fade = new Paint();
+    private final Typeface bold = Typeface.create(Typeface.SANS_SERIF, 600, false);
+    private final Typeface regular = Typeface.create(Typeface.SANS_SERIF, 400, false);
+    private final OverScroller scroller;
+    private final GestureDetector gestures;
+
+    private List<Section> sections = new ArrayList<>();
+    private String title = "", subtitle = "", status = "", empty = "", progress;
+    private String[] hints = {};
+    private boolean root = true;
+    private int sizeMode = 1;
+
+    private int sel, prev = -1;
+    private long selAt;
+    private boolean keys;
+    private float scroll, contentH;
+    private float header, footer, pad, gap;
+
+    Shelf(Context c, Covers covers, Host host) {
+        super(c);
+        this.covers = covers;
+        this.host = host;
+        dp = getResources().getDisplayMetrics().density;
+        header = 60 * dp;
+        footer = 30 * dp;
+        pad = 28 * dp;
+        gap = 14 * dp;
+        stroke.setStyle(Paint.Style.STROKE);
+        fade.setShader(new LinearGradient(0, header, 0, header + 10 * dp, Color.BLACK, 0, Shader.TileMode.CLAMP));
+        scroller = new OverScroller(c);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+        setDefaultFocusHighlightEnabled(false);
+        gestures = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                scroller.forceFinished(true);
+                return true;
+            }
+
+            @Override
+            public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
+                setScroll(scroll + dy);
+                return true;
+            }
+
+            @Override
+            public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                scroller.fling(0, (int) scroll, 0, (int) -vy, 0, 0, 0, (int) maxScroll());
+                postInvalidateOnAnimation();
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                if (e.getY() < header) {
+                    if (e.getX() > getWidth() - 72 * dp) host.menu();
+                    else if (!root && e.getX() < getWidth() / 2f) host.back();
+                    return true;
+                }
+                int i = hit(e.getX(), e.getY());
+                if (i >= 0) {
+                    sel = i;
+                    host.open(item(i));
+                }
+                return true;
+            }
+
+            @Override
+            public void onLongPress(MotionEvent e) {
+                int i = e.getY() < header ? -1 : hit(e.getX(), e.getY());
+                if (i < 0) return;
+                sel = i;
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                host.options(item(i));
+            }
+        });
+    }
+
+    // ---- Contenido ----
+
+    void show(String title, String subtitle, boolean root, List<Section> s, String empty, int selected, String... hints) {
+        this.title = title;
+        this.subtitle = subtitle;
+        this.root = root;
+        this.empty = empty;
+        this.hints = hints;
+        sections = s;
+        prev = -1;
+        sel = Math.max(0, Math.min(selected, count() - 1));
+        scroller.forceFinished(true);
+        layoutSections();
+        scroll = 0;
+        if (count() > 0) scroll = target();
+        setContentDescription(title);
+        invalidate();
+    }
+
+    void setStatus(String s) {
+        if (!s.equals(status)) {
+            status = s;
+            invalidate();
+        }
+    }
+
+    /** Texto de tareas en curso, o null. */
+    void setProgress(String s) {
+        progress = s;
+        invalidate();
+    }
+
+    void setSize(int mode) {
+        sizeMode = mode;
+        layoutSections();
+        if (count() > 0) scroll = target();
+        invalidate();
+    }
+
+    int selected() {
+        return sel;
+    }
+
+    Item current() {
+        return count() == 0 ? null : item(sel);
+    }
+
+    private int count() {
+        int n = 0;
+        for (Section s : sections) n += s.items.size();
+        return n;
+    }
+
+    private Item item(int i) {
+        for (Section s : sections) {
+            if (i < s.items.size()) return s.items.get(i);
+            i -= s.items.size();
+        }
+        return null;
+    }
+
+    // ---- Geometría ----
+
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        layoutSections();
+        if (count() > 0) scroll = target();
+    }
+
+    private void layoutSections() {
+        float w = getWidth() - 2 * pad;
+        if (w <= 0) return;
+        float y = header + 13 * dp;
+        for (Section s : sections) {
+            float want = switch (s.type) {
+                case FOLDER -> 210 * dp;
+                case APP -> 78 * dp;
+                default -> (sizeMode == 0 ? 84 : sizeMode == 1 ? 106 : 138) * dp;
+            };
+            s.cols = Math.max(1, Math.round((w + gap) / (want + gap)));
+            s.tileW = (w - gap * (s.cols - 1)) / s.cols;
+            s.tileH = switch (s.type) {
+                case FOLDER -> 104 * dp;
+                case APP -> s.tileW;
+                default -> s.tileW * 1.5f;
+            };
+            s.rowH = s.tileH + (s.type == FOLDER ? gap : 32 * dp);
+            if (s.title != null) y += 26 * dp;
+            s.top = y;
+            y += s.rows() * s.rowH + 6 * dp;
+        }
+        contentH = y;
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
+    }
+
+    private float maxScroll() {
+        return Math.max(0, contentH + footer - getHeight());
+    }
+
+    private void setScroll(float v) {
+        scroll = Math.max(0, Math.min(v, maxScroll()));
+        invalidate();
+    }
+
+    private int hit(float x, float y) {
+        y += scroll;
+        int base = 0;
+        for (Section s : sections) {
+            if (y >= s.top && y < s.top + s.rows() * s.rowH) {
+                int col = (int) ((x - pad) / (s.tileW + gap)), row = (int) ((y - s.top) / s.rowH);
+                int i = row * s.cols + col;
+                return x >= pad && col < s.cols && i < s.items.size() ? base + i : -1;
+            }
+            base += s.items.size();
+        }
+        return -1;
+    }
+
+    /** Desplazamiento que deja visible el elemento seleccionado. */
+    private float target() {
+        if (getWidth() == 0) return 0; // Aún sin medir: onSizeChanged lo recalcula.
+        int i = sel;
+        for (Section s : sections) {
+            if (i < s.items.size()) {
+                int row = i / s.cols;
+                float top = s.top + row * s.rowH - (row == 0 && s.title != null ? 34 : 13) * dp;
+                float bottom = s.top + (row + 1) * s.rowH;
+                float v = scroll;
+                if (top - v < header) v = top - header;
+                if (bottom - v > getHeight() - footer) v = bottom - getHeight() + footer;
+                return Math.max(0, Math.min(v, maxScroll()));
+            }
+            i -= s.items.size();
+        }
+        return 0;
+    }
+
+    // ---- Entrada ----
+
+    @Override
+    public boolean onTouchEvent(MotionEvent e) {
+        if (keys) {
+            keys = false;
+            invalidate();
+        }
+        return gestures.onTouchEvent(e);
+    }
+
+    private void select(int i) {
+        if (i == sel || i < 0 || i >= count()) return;
+        prev = sel;
+        sel = i;
+        selAt = SystemClock.uptimeMillis();
+        int from = (int) scroll, to = (int) target();
+        scroller.forceFinished(true);
+        if (from != to) scroller.startScroll(0, from, 0, to - from, 180);
+        invalidate();
+    }
+
+    boolean move(int key) {
+        if (count() == 0) return false;
+        if (!keys) {
+            // La primera pulsación tras tocar la pantalla solo enseña el foco.
+            keys = true;
+            scroll = target();
+            invalidate();
+            return true;
+        }
+        int base = 0, n = 0;
+        while (sel - base >= sections.get(n).items.size()) base += sections.get(n++).items.size();
+        Section s = sections.get(n);
+        int i = sel - base, size = s.items.size(), col = i % s.cols;
+        switch (key) {
+            case KeyEvent.KEYCODE_DPAD_LEFT -> {
+                if (i > 0) select(sel - 1);
+            }
+            case KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (i < size - 1) select(sel + 1);
+            }
+            case KeyEvent.KEYCODE_DPAD_UP -> {
+                if (i >= s.cols) select(sel - s.cols);
+                else {
+                    int b = base;
+                    for (int k = n - 1; k >= 0; k--) {
+                        Section p = sections.get(k);
+                        b -= p.items.size();
+                        if (p.items.isEmpty()) continue;
+                        select(b + Math.min(p.items.size() - 1, (p.rows() - 1) * p.cols + map(col, s, p)));
+                        break;
+                    }
+                }
+            }
+            case KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (i / s.cols < s.rows() - 1) select(base + Math.min(size - 1, i + s.cols));
+                else {
+                    int b = base + size;
+                    for (int k = n + 1; k < sections.size(); k++) {
+                        Section p = sections.get(k);
+                        if (p.items.isEmpty()) continue;
+                        select(b + Math.min(p.items.size() - 1, map(col, s, p)));
+                        break;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static int map(int col, Section from, Section to) {
+        return Math.min(to.cols - 1, (int) ((col + .5f) * to.cols / from.cols));
+    }
+
+    /** Salta a la siguiente letra inicial. */
+    void letter(int dir) {
+        int n = count();
+        if (n == 0) return;
+        keys = true;
+        char c = initial(sel);
+        int i = sel;
+        while (i + dir >= 0 && i + dir < n && initial(i) == c) i += dir;
+        if (dir < 0) {
+            char d = initial(i);
+            while (i > 0 && initial(i - 1) == d) i--;
+        }
+        select(i);
+    }
+
+    private char initial(int i) {
+        String t = item(i).title;
+        char c = t.isEmpty() ? '#' : Character.toUpperCase(t.charAt(0));
+        return Character.isLetter(c) ? c : '#';
+    }
+
+    // ---- Dibujo ----
+
+    @Override
+    protected void onDraw(Canvas c) {
+        if (scroller.computeScrollOffset()) {
+            scroll = Math.max(0, Math.min(scroller.getCurrY(), maxScroll()));
+            postInvalidateOnAnimation();
+        }
+        float t = Math.min(1f, (SystemClock.uptimeMillis() - selAt) / 130f);
+        t = 1 - (1 - t) * (1 - t);
+        if (t < 1) postInvalidateOnAnimation();
+
+        int base = 0, h = getHeight();
+        Section selS = null;
+        int selI = sel;
+        if (keys && sel < count()) {
+            for (Section s : sections) {
+                if (selI < s.items.size()) {
+                    selS = s;
+                    break;
+                }
+                selI -= s.items.size();
+            }
+        }
+        if (selS != null) {
+            halo(c, selS, selI, prev < 0 ? 1 : t);
+            c.drawRect(0, header, getWidth(), header + 10 * dp, fade);
+        }
+        for (Section s : sections) {
+            int n = s.items.size();
+            if (s.title != null && n > 0) {
+                float y = s.top - 14 * dp - scroll;
+                if (y > 0 && y < h + 20 * dp) {
+                    style(bold, 13, GRAY);
+                    c.drawText(s.title, pad, y, text);
+                }
+            }
+            int first = Math.max(0, (int) ((scroll - s.top) / s.rowH)) * s.cols;
+            for (int i = first; i < n; i++) {
+                float y = s.top + (i / s.cols) * s.rowH - scroll;
+                if (y > h) break;
+                if (base + i == sel && keys) continue;
+                tile(c, s, i, base + i == prev && keys ? 1 - t : 0);
+            }
+            base += n;
+        }
+        if (selS != null) tile(c, selS, selI, prev < 0 ? 1 : t);
+        if (base == 0) drawEmpty(c);
+        drawHeader(c);
+        if (keys) drawHints(c);
+    }
+
+    private void style(Typeface f, float sp, int color) {
+        text.setTypeface(f);
+        text.setTextSize(sp * dp);
+        text.setColor(color);
+        text.setTextAlign(Paint.Align.LEFT);
+    }
+
+    private void tile(Canvas c, Section s, int i, float focus) {
+        Item it = s.items.get(i);
+        float x = pad + (i % s.cols) * (s.tileW + gap), y = s.top + (i / s.cols) * s.rowH - scroll;
+        float w = s.tileW, h = s.tileH, r = (it.type == FOLDER ? 14 : it.type == APP ? 18 : 9) * dp;
+        c.save();
+        if (focus > 0) {
+            float cx = x + w / 2, cy = y + h / 2;
+            float k = 1 + (it.type == FOLDER ? .03f : .06f) * focus;
+            c.scale(k, k, cx, cy);
+        }
+        switch (it.type) {
+            case FOLDER -> folder(c, it, x, y, w, h, r);
+            case APP -> {
+                Covers.Img img = covers.get(it.img, (int) w);
+                if (img != null) image(c, img, x + w * .1f, y + w * .1f, w * .8f, h * .8f, w * .18f);
+            }
+            default -> cover(c, it, x, y, w, h, r);
+        }
+        if (focus > 0) {
+            float o = 3 * dp;
+            stroke.setColor((int) (focus * 255) << 24 | 0xFFFFFF);
+            stroke.setStrokeWidth(2 * dp);
+            c.drawRoundRect(x - o, y - o, x + w + o, y + h + o, r + o, r + o, stroke);
+        }
+        c.restore();
+        if (it.type != FOLDER) {
+            style(focus > .5f ? bold : regular, 11.5f, focus > .5f ? Color.WHITE : GRAY);
+            if (it.fit == null || it.fitW != w) {
+                it.fit = TextUtils.ellipsize(it.title, text, w, TextUtils.TruncateAt.END).toString();
+                it.fitW = w;
+            }
+            text.setTextAlign(Paint.Align.CENTER);
+            c.drawText(it.fit, x + w / 2, y + h + (focus > 0 ? 17 + 6 * focus : 17) * dp, text);
+        }
+    }
+
+    /** Resplandor del color del sistema, por debajo de todas las tarjetas. */
+    private void halo(Canvas c, Section s, int i, float focus) {
+        Item it = s.items.get(i);
+        float w = s.tileW, h = s.tileH, m = Math.max(w, h), rad = m * .95f;
+        float cx = pad + (i % s.cols) * (w + gap) + w / 2, cy = s.top + (i / s.cols) * s.rowH - scroll + h / 2;
+        c.save();
+        c.scale(w / m, h / m, cx, cy);
+        fill.setShader(new RadialGradient(cx, cy, rad, (it.color & 0xFFFFFF) | (int) (focus * 0x90) << 24,
+                it.color & 0xFFFFFF, Shader.TileMode.CLAMP));
+        c.drawCircle(cx, cy, rad, fill);
+        fill.setShader(null);
+        c.restore();
+    }
+
+    private void image(Canvas c, Covers.Img img, float x, float y, float w, float h, float r) {
+        float k = Math.max(w / img.w, h / img.h);
+        long age = SystemClock.uptimeMillis() - img.born;
+        img.paint.setAlpha(age >= 160 ? 255 : (int) (age * 255 / 160));
+        if (age < 160) postInvalidateOnAnimation();
+        c.save();
+        c.translate(x, y);
+        c.scale(k, k);
+        float dx = (img.w - w / k) / 2, dy = (img.h - h / k) / 2;
+        c.translate(-dx, -dy);
+        c.drawRoundRect(dx, dy, dx + w / k, dy + h / k, r / k, r / k, img.paint);
+        c.restore();
+    }
+
+    private void cover(Canvas c, Item it, float x, float y, float w, float h, float r) {
+        boolean icon = it.img != null && it.img.startsWith("app:");
+        Covers.Img img = covers.get(it.img, (int) (icon ? w * .55f : w));
+        if (img == null || icon) {
+            card(c, x, y, w, h, r, it.color);
+            if (icon) {
+                if (img != null) image(c, img, x + w * .225f, y + h * .32f, w * .55f, w * .55f, w * .13f);
+            } else if (it.img == null) {
+                if (it.art == null || it.art.getWidth() != (int) (w * .8f)) {
+                    TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                    p.setTypeface(bold);
+                    p.setTextSize(w * .125f);
+                    p.setColor(0xFFEDEDF2);
+                    it.art = StaticLayout.Builder.obtain(it.title, 0, it.title.length(), p, (int) (w * .8f))
+                            .setMaxLines(5).setEllipsize(TextUtils.TruncateAt.END)
+                            .setAlignment(Layout.Alignment.ALIGN_NORMAL).build();
+                }
+                c.save();
+                c.translate(x + w * .1f, y + h - w * .12f - it.art.getHeight());
+                it.art.draw(c);
+                c.restore();
+            }
+        }
+        if (img != null && !icon) image(c, img, x, y, w, h, r);
+        if (it.fav) {
+            fill.setColor(Color.BLACK);
+            c.drawCircle(x + w - 12 * dp, y + 12 * dp, 7 * dp, fill);
+            fill.setColor(Look.color("fav"));
+            c.drawCircle(x + w - 12 * dp, y + 12 * dp, 4 * dp, fill);
+        }
+    }
+
+    /** Tarjeta sin carátula: del color del sistema a negro puro. */
+    private void card(Canvas c, float x, float y, float w, float h, float r, int color) {
+        fill.setColor(Color.BLACK);
+        c.drawRoundRect(x, y, x + w, y + h, r, r, fill);
+        fill.setShader(new LinearGradient(x + w, y, x + w * .2f, y + h * .8f,
+                (color & 0xFFFFFF) | 0x73000000, color & 0xFFFFFF, Shader.TileMode.CLAMP));
+        c.drawRoundRect(x, y, x + w, y + h, r, r, fill);
+        fill.setShader(null);
+        stroke.setColor(LINE);
+        stroke.setStrokeWidth(dp);
+        c.drawRoundRect(x, y, x + w, y + h, r, r, stroke);
+    }
+
+    private void folder(Canvas c, Item it, float x, float y, float w, float h, float r) {
+        card(c, x, y, w, h, r, it.color);
+        c.save();
+        c.clipRect(x, y, x + w, y + h - dp);
+        float fw = 50 * dp, fh = 75 * dp;
+        float cx = x + w - fw - 12 * dp, cy = y + 24 * dp;
+        if (it.fan != null) {
+            for (int i = it.fan.length - 1; i >= 0; i--) {
+                c.save();
+                c.rotate(i == 0 ? 0 : i == 1 ? 9 : -9, cx + fw / 2, cy + fh * 1.5f);
+                String key = it.fan[i];
+                boolean icon = key != null && key.startsWith("app:");
+                Covers.Img img = covers.get(key, (int) ((icon ? 34 : 56) * dp));
+                // Filete negro para separar unas de otras.
+                fill.setColor(Color.BLACK);
+                c.drawRoundRect(cx - 2 * dp, cy - 2 * dp, cx + fw + 2 * dp, cy + fh + 2 * dp, 7 * dp, 7 * dp, fill);
+                if (img != null && !icon) image(c, img, cx, cy, fw, fh, 5 * dp);
+                else {
+                    card(c, cx, cy, fw, fh, 5 * dp, it.color);
+                    if (img != null) image(c, img, cx + 8 * dp, cy + 14 * dp, 34 * dp, 34 * dp, 8 * dp);
+                }
+                c.restore();
+            }
+        }
+        c.restore();
+        float tw = w - 14 * dp - (it.fan == null ? 14 * dp : fw + 34 * dp);
+        if (it.art == null || it.art.getWidth() != (int) tw) {
+            TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(bold);
+            p.setTextSize(17 * dp);
+            p.setColor(Color.WHITE);
+            it.art = StaticLayout.Builder.obtain(it.title, 0, it.title.length(), p, Math.max(1, (int) tw))
+                    .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build();
+        }
+        c.save();
+        c.translate(x + 14 * dp, y + 13 * dp);
+        it.art.draw(c);
+        c.restore();
+        style(regular, 12, GRAY);
+        c.drawText(it.sub, x + 14 * dp, y + h - 15 * dp, text);
+    }
+
+    private void drawEmpty(Canvas c) {
+        if (empty == null) return;
+        style(regular, 15, GRAY);
+        text.setTextAlign(Paint.Align.CENTER);
+        c.drawText(empty, getWidth() / 2f, getHeight() / 2f, text);
+    }
+
+    private void drawHeader(Canvas c) {
+        float w = getWidth(), y = 38 * dp;
+        fill.setColor(Color.BLACK);
+        c.drawRect(0, 0, w, header, fill);
+        if (scroll > 0) c.drawRect(0, header, w, header + 10 * dp, fade);
+
+        float x = pad;
+        if (!root) {
+            stroke.setColor(GRAY);
+            stroke.setStrokeWidth(2 * dp);
+            c.drawLine(x + 7 * dp, y - 14 * dp, x, y - 7 * dp, stroke);
+            c.drawLine(x, y - 7 * dp, x + 7 * dp, y, stroke);
+            x += 20 * dp;
+        }
+        // Menú
+        float mx = w - pad - 18 * dp;
+        fill.setColor(GRAY);
+        for (int i = 0; i < 3; i++)
+            c.drawRoundRect(mx + (i == 2 ? 6 * dp : 0), y - (13 - i * 6) * dp, mx + 18 * dp, y - (11 - i * 6) * dp, dp, dp, fill);
+
+        style(regular, 14, GRAY);
+        text.setTextAlign(Paint.Align.RIGHT);
+        String right = progress != null ? progress + "     " + status : status;
+        c.drawText(right, mx - 20 * dp, y, text);
+        float room = mx - 40 * dp - text.measureText(right) - x;
+
+        style(bold, 24, Color.WHITE);
+        CharSequence t = TextUtils.ellipsize(title, text, Math.max(0, room), TextUtils.TruncateAt.END);
+        c.drawText(t, 0, t.length(), x, y, text);
+        x += text.measureText(t, 0, t.length()) + 12 * dp;
+        style(regular, 14, DIM);
+        c.drawText(subtitle, x, y, text);
+    }
+
+    private void drawHints(Canvas c) {
+        float h = getHeight(), y = h - 10 * dp, x = getWidth() - pad;
+        fill.setColor(Color.BLACK);
+        c.drawRect(0, h - footer, getWidth(), h, fill);
+        for (int i = hints.length - 2; i >= 0; i -= 2) {
+            style(regular, 12, GRAY);
+            x -= text.measureText(hints[i + 1]);
+            c.drawText(hints[i + 1], x, y, text);
+            style(bold, 11, Color.WHITE);
+            float kw = text.measureText(hints[i]);
+            x -= kw + 12 * dp;
+            stroke.setColor(0xFF44444C);
+            stroke.setStrokeWidth(dp);
+            c.drawRoundRect(x - 5 * dp, y - 12 * dp, x + kw + 5 * dp, y + 4 * dp, 8 * dp, 8 * dp, stroke);
+            c.drawText(hints[i], x, y, text);
+            x -= 22 * dp;
+        }
+    }
+}

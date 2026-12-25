@@ -1,0 +1,1024 @@
+S	3do	3DO Interactive Multiplayer	bin chd cue iso 7z zip
+R	Opera	opera_libretro_android
+C	Real3DOPlayer	%EMULATOR_REAL3DOPLAYER% %DATA%=%ROMSAF%
+S	adam	Coleco Adam	1dd bin col cqi cqm d77 d88 ddp dfi dsk hfe imd mfi mfm rom td0 wav 7z zip
+C	MAME4droid Current [Diskette]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=adam
+C	MAME4droid Current [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cass1 '%ROMRAW%'" %DATA%=adam
+C	MAME4droid Current [Cartridge]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart1 '%ROMRAW%'" %DATA%=adam
+C	MAME4droid Current [Software list]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' %BASENAME%" %DATA%=adam
+C	ColEm	%EMULATOR_COLEM% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	amiga	Commodore Amiga	adf adz ccd chd cue dms fdi hdf hdz ipf iso lha m3u mds nrg rp9 uae 7z zip
+R	PUAE	puae_libretro_android
+R	PUAE 2021	puae2021_libretro_android
+R	Amiberry	amiberry_libretro_android
+S	amiga1200	Commodore Amiga 1200	adf adz ccd chd cue dms fdi hdf hdz ipf iso lha m3u mds nrg rp9 uae 7z zip
+R	PUAE	puae_libretro_android
+R	PUAE 2021	puae2021_libretro_android
+R	Amiberry	amiberry_libretro_android
+S	amiga600	Commodore Amiga 600	adf adz ccd chd cue dms fdi hdf hdz ipf iso lha m3u mds nrg rp9 uae 7z zip
+R	PUAE	puae_libretro_android
+R	PUAE 2021	puae2021_libretro_android
+R	Amiberry	amiberry_libretro_android
+S	amigacd32	Commodore Amiga CD32	adf adz ccd chd cue dms fdi hdf hdz ipf iso lha m3u mds nrg rp9 uae 7z zip
+R	PUAE	puae_libretro_android
+R	PUAE 2021	puae2021_libretro_android
+R	Amiberry	amiberry_libretro_android
+S	amstradcpc	Amstrad CPC	cdt cpr dsk kcr m3u sna tap tar voc 7z zip
+R	Caprice32	cap32_libretro_android
+R	CrocoDS	crocods_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=cpc6128
+S	androidapps	Android Apps	app
+C	Android App	%ANDROIDAPP%=%FILEINJECT%
+S	androidgames	Android Games	app
+C	Android Game	%ANDROIDAPP%=%FILEINJECT%
+S	apple2	Apple II	do dsk nib po 7z zip
+R	AppleWin	applewin_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -gameio joy -flop1 '%ROMRAW%'" %DATA%=apple2e
+S	apple2gs	Apple IIGS	2mg 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -gameio joy -flop3 '%ROMRAW%'" %DATA%=apple2gs
+C	MAME4droid Current [Software list]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -gameio joy %BASENAME%" %DATA%=apple2gs
+S	arcade	Arcade	cmd neo 7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+R	HBMAME	hbmame_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	NEO.emu	%EMULATOR_NEO-EMU% %DATA%=%ROMSAF%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	Geolith	geolith_libretro_android
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+R	DICE	dice_libretro_android
+R	Supermodel	supermodel_libretro_android
+C	SUPER3	%EMULATOR_SUPER3% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	arcadia	Emerson Arcadia 2001	bin tvc 7z zip
+R	AmiArcadia	amiarcadia_libretro_android
+C	DroidArcadia	%EMULATOR_DROIDARCADIA% %MIMETYPE%=application/zip %DATA%=%ROMPROVIDER%
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=arcadia
+S	archimedes	Acorn Archimedes	1dd 360 adf adl adm ads apd bbc chd cqi cqm d77 d88 dfi dsd dsk hfe ima imd img ipf jfd mfi mfm msa ssd st td0 ufi 7z zip
+C	MAME4droid Current [Model A440/1]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=aa4401
+C	MAME4droid Current [Model A3000]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=aa3000
+C	MAME4droid Current [Model A310]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=aa310
+C	MAME4droid Current [Model A540]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=aa540
+S	arduboy	Arduboy Miniature Game System	arduboy hex 7z zip
+R	Arduous	arduous_libretro_android
+R	Ardens	ardens_libretro_android
+S	astrocde	Bally Astrocade	7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=astrocde
+S	atari2600	Atari 2600	a26 bin 7z zip
+R	Stella	stella_libretro_android
+R	Stella 2014	stella2014_libretro_android
+R	Stella 2023	stella2023_libretro_android
+R	Tia	tia_libretro_android
+C	2600.emu	%EMULATOR_2600-EMU% %DATA%=%ROMPROVIDER%
+S	atari5200	Atari 5200	a52 atr atx bin car cas cdm com rom xex xfd 7z zip
+R	a5200	a5200_libretro_android
+R	Atari800	atari800_libretro_android
+S	atari7800	Atari 7800 ProSystem	a78 bin 7z zip
+R	ProSystem	prosystem_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=a7800
+S	atari800	Atari 800	a52 atr atx bin car cas cdm com rom xex xfd 7z zip
+R	Atari800	atari800_libretro_android
+S	atarijaguar	Atari Jaguar	abs bin cdi cof cue j64 jag prg rom 7z zip
+R	Virtual Jaguar	virtualjaguar_libretro_android
+C	IrataJaguar	%EMULATOR_IRATAJAGUAR% %DATA%=%ROMSAF%
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=jaguar
+S	atarijaguarcd	Atari Jaguar CD	abs bin cdi cof cue j64 jag prg rom
+R	Virtual Jaguar	virtualjaguar_libretro_android
+S	atarilynx	Atari Lynx	lnx lyx o 7z zip
+R	Handy	handy_libretro_android
+R	Beetle Lynx	mednafen_lynx_libretro_android
+R	Gearlynx	gearlynx_libretro_android
+R	Holani	holani_libretro_android
+C	Lynx.emu	%EMULATOR_LYNX-EMU% %DATA%=%ROMPROVIDER%
+S	atarist	Atari ST	st msa stx dim ipf m3u 7z zip
+R	Hatari	hatari_libretro_android
+R	Hatari 2014	hatari2014_libretro_android
+S	atarixe	Atari XE	a52 atr atx bin car cas cdm com rom xex xfd 7z zip
+R	Atari800	atari800_libretro_android
+S	atomiswave	Sammy Corporation Atomiswave	bin dat elf lst 7z zip
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	bbcmicro	Acorn Computers BBC Micro	dsd img ssd 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '2' -autoboot_command '*cat\n\n*exec !boot\n' -analogue acornjoy -flop1 '%ROMRAW%'" %DATA%=bbcb
+R	b2	b2_libretro_android
+S	c64	Commodore 64	bin cmd crt d2m d4m d64 d6z d71 d7z d80 d81 d82 d8z g41 g4z g64 g6z gz lnx m3u nbz nib p00 prg t64 tap vfl vsf x64 x6z 7z zip
+R	VICE x64sc Accurate	vice_x64sc_libretro_android
+R	VICE x64 Fast	vice_x64_libretro_android
+R	VICE x64 SuperCPU	vice_xscpu64_libretro_android
+R	VICE x128	vice_x128_libretro_android
+C	C64.emu	%EMULATOR_C64-EMU% %DATA%=%ROMSAF%
+S	cdimono1	Philips CD-i	chd cue iso
+R	SAME CDi	same_cdi_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cdrom '%ROMRAW%'" %DATA%=cdimono1
+S	cdtv	Commodore CDTV	adf adz ccd chd cue dms fdi hdf hdz ipf iso lha m3u mds nrg rp9 uae 7z zip
+R	PUAE	puae_libretro_android
+R	PUAE 2021	puae2021_libretro_android
+R	Amiberry	amiberry_libretro_android
+S	chailove	ChaiLove Game Engine	chai chailove 7z zip
+R	ChaiLove	chailove_libretro_android
+S	channelf	Fairchild Channel F	bin chf 7z zip
+R	FreeChaF	freechaf_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=channelf
+S	coco	Tandy Color Computer	cas ccc dsk rom
+C	MAME4droid Current [Cartridge]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=coco
+C	MAME4droid Current [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '2' -autoboot_command 'cloadm:exec\n' -cass '%ROMRAW%'" %DATA%=coco
+S	colecovision	Coleco ColecoVision	bin cas col cv dsk m3u mx1 mx2 myv ri rom sc sg 7z zip
+R	blueMSX	bluemsx_libretro_android
+R	Gearcoleco	gearcoleco_libretro_android
+R	JollyCV	jollycv_libretro_android
+R	BlastEm	blastem_libretro_android
+C	MSX.emu	%EMULATOR_MSX-EMU% %DATA%=%ROMSAF%
+C	ColEm	%EMULATOR_COLEM% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	consolearcade	Console Arcade Systems	arcadedef iso ps3 7z zip
+R	MAME - Current	mamearcade_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Play!	%EMULATOR_PLAY!% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	aPS3e Game Serial	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_game_dir%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/aps3e/config/dev_hdd0/game/%INJECT%=%BASENAME%.ps3
+C	aPS3e Directory	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_game_dir%=%ROM%
+C	aPS3e ISO	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_iso_uri%=%ROMSAF%
+C	ARMSX3 Game Serial	%EMULATOR_ARMSX3% %ACTION%=android.intent.action.VIEW %EXTRA_title_id%=%INJECT%=%BASENAME%.ps3
+C	ARMSX3 Directory or ISO	%EMULATOR_ARMSX3% %EXTRA_path%=%ROM%
+C	EmuCoreC Directory or ISO	%EMULATOR_EMUCOREC% %EXTRA_gamePath%=%ROM%
+R	Dolphin	dolphin_libretro_android
+C	Dolphin	%EMULATOR_DOLPHIN% %ACTION%=android.intent.action.MAIN %CATEGORY%=android.intent.category.LEANBACK_LAUNCHER %EXTRA_AutoStartFile%=%ROMSAF%
+S	cps	Capcom Play System	7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	FB Alpha 2012 CPS-1	fbalpha2012_cps1_libretro_android
+R	FB Alpha 2012 CPS-2	fbalpha2012_cps2_libretro_android
+R	FB Alpha 2012 CPS-3	fbalpha2012_cps3_libretro_android
+S	cps1	Capcom Play System I	7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	FB Alpha 2012 CPS-1	fbalpha2012_cps1_libretro_android
+S	cps2	Capcom Play System II	7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	FB Alpha 2012 CPS-2	fbalpha2012_cps2_libretro_android
+S	cps3	Capcom Play System III	7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	FB Alpha 2012 CPS-3	fbalpha2012_cps3_libretro_android
+S	crvision	VTech CreatiVision	bin rom 7z zip
+R	JollyCV	jollycv_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=crvision
+S	daphne	Daphne Arcade LaserDisc Emulator	dirksimple ogv 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+R	DirkSimple	dirksimple_libretro_android
+S	doom	Doom	idtech iwad pk4 pwad wad
+R	PrBoom	prboom_libretro_android
+R	Boom 3	boom3_libretro_android
+C	idTech4A++	%EMULATOR_IDTECH4A++% %ACTIVITY_CLEAR_TASK% %EXTRA_game%=%INJECT%=%ROM% %EXTRA_command%=%INJECT%=%BASENAME%.commands
+S	dos	DOS (PC)	bat com conf cue dosz exe img iso 7z zip
+R	DOSBox-Pure	dosbox_pure_libretro_android
+R	DOSBox-Core	dosbox_core_libretro_android
+R	DOSBox-SVN	dosbox_svn_libretro_android
+R	VirtualXT	virtualxt_libretro_android
+S	dragon32	Dragon Data Dragon 32	cas ccc dsk rom 7z zip
+C	MAME4droid Current Dragon 32 [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '4' -autoboot_command 'cloadm\"\"\n' -cass '%ROMRAW%'" %DATA%=dragon32
+C	MAME4droid Current Dragon 32 [Cartridge]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=dragon32
+C	MAME4droid Current Dragon 64 [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '4' -autoboot_command 'cloadm\"\"\n' -cass '%ROMRAW%'" %DATA%=dragon64
+C	MAME4droid Current Dragon 64 [Cartridge]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=dragon64
+S	dreamcast	Sega Dreamcast	cdi chd cue dat elf gdi iso lst m3u 7z zip
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Redream	%EMULATOR_REDREAM% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	easyrpg	EasyRPG Game Engine	easyrpg zip
+R	EasyRPG	easyrpg_libretro_android
+S	electron	Acorn Electron	1dd adf adl adm ads bbc bin cqi cqm csw d77 d88 dfi dsd dsk hfe imd img mfi mfm rom ssd td0 uef wav 7z zip
+C	MAME4droid Current [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '2' -autoboot_command '*T.\nCH.\"\"\n' -cass1 '%ROMRAW%'" %DATA%=electron64
+C	MAME4droid Current [Diskette DFS]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -exp plus1 -cart1 seds -autoboot_delay '2' -autoboot_command '*CAT\n\n\n\n\n\n*EXEC !BOOT\n' -flop1 '%ROMRAW%'" %DATA%=electron64
+C	MAME4droid Current [Diskette ADFS]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -exp plus3 -exp:plus3:fdc:1 35dd -autoboot_delay '2' -autoboot_command '*CAT\n\n\n\n\n\n*RUN !BOOT\n' -flop1 '%ROMRAW%'" %DATA%=electron64
+S	emulators	Emulators	app
+C	Android Emulators	%ANDROIDAPP%=%FILEINJECT%
+S	epic	Epic Games Store	app desktop epic pcgame
+C	Android Game	%ANDROIDAPP%=%FILEINJECT%
+C	GameNative	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=EPIC %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	WinNative	%EMULATOR_WINNATIVE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+S	famicom	Nintendo Family Computer	3dsen fds nes unf unif 7z zip
+R	Mesen	mesen_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	Nestopia UE	nestopia_libretro_android
+R	FCEUmm	fceumm_libretro_android
+R	QuickNES	quicknes_libretro_android
+R	RustyNES	rustynes_libretro_android
+C	NES.emu	%EMULATOR_NES-EMU% %DATA%=%ROMPROVIDER%
+C	iNES	%EMULATOR_INES% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Nesoid	%EMULATOR_NESOID% %ACTION%=android.intent.action.VIEW %DATA%=%ROM%
+S	fba	FinalBurn Alpha	iso 7z zip
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	FB Alpha 2012 Neo Geo	fbalpha2012_neogeo_libretro_android
+R	FB Alpha 2012 CPS-1	fbalpha2012_cps1_libretro_android
+R	FB Alpha 2012 CPS-2	fbalpha2012_cps2_libretro_android
+R	FB Alpha 2012 CPS-3	fbalpha2012_cps3_libretro_android
+S	fbneo	FinalBurn Neo	7z zip
+R	FinalBurn Neo	fbneo_libretro_android
+S	fds	Nintendo Famicom Disk System	nes fds unf unif 7z zip
+R	Mesen	mesen_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	Nestopia UE	nestopia_libretro_android
+R	FCEUmm	fceumm_libretro_android
+R	RustyNES	rustynes_libretro_android
+C	NES.emu	%EMULATOR_NES-EMU% %DATA%=%ROMPROVIDER%
+C	iNES	%EMULATOR_INES% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Nesoid	%EMULATOR_NESOID% %ACTION%=android.intent.action.VIEW %DATA%=%ROM%
+S	flash	Adobe Flash	ruf swf
+C	Ruffle	%EMULATOR_RUFFLE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	SWF Player	%EMULATOR_SWF-PLAYER% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	fm7	Fujitsu FM-7	1dd cqi cqm d77 d88 dfi dsk hfe imd mfi mfm t77 td0 wav 7z zip
+C	MAME4droid Current [FM-7 Diskette]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=fm7
+C	MAME4droid Current [FM-7 Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '5' -autoboot_command 'load\n\n\nrun\n' -cass1 '%ROMRAW%'" %DATA%=fm7
+C	MAME4droid Current [FM-7 Software list]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' %BASENAME%" %DATA%=fm7
+C	MAME4droid Current [FM77AV Diskette]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=fm77av
+C	MAME4droid Current [FM77AV Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '5' -autoboot_command 'load\n\n\nrun\n' -cass1 '%ROMRAW%'" %DATA%=fm77av
+C	MAME4droid Current [FM77AV Software list]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' %BASENAME%" %DATA%=fm77av
+S	fmtowns	Fujitsu FM Towns	cdr chd cue gdi iso
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cdrom '%ROMRAW%'" %DATA%=fmtownshr
+S	gamate	Bit Corporation Gamate	bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=gamate
+S	gameandwatch	Nintendo Game and Watch	mgw 7z zip
+R	Multi (MESS)	mamemess_libretro_android
+C	MAME4droid Current Local Artwork	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-artpath '%FOLDER%/artwork'" %DATA%=%ROMPROVIDER%
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	Handheld Electronic (GW)	gw_libretro_android
+S	gamecom	Tiger Electronics Game.com	tgc 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cartridge1 '%ROMRAW%'" %DATA%=gamecom
+S	gamegear	Sega Game Gear	68k bin bms chd col cue gen gg iso m3u md mdx rom sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	Gearsystem	gearsystem_libretro_android
+R	SMS Plus GX	smsplus_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+C	MasterGear	%EMULATOR_MASTERGEAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	gb	Nintendo Game Boy	bs cgb dmg gb gbc gbx sgb sfc smc 7z zip
+R	Gambatte	gambatte_libretro_android
+R	SameBoy	sameboy_libretro_android
+R	Gearboy	gearboy_libretro_android
+R	TGB Dual	tgbdual_libretro_android
+R	DoubleCherryGB	DoubleCherryGB_libretro_android
+R	IroGB	irogb_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	bsnes	bsnes_libretro_android
+R	mGBA	mgba_libretro_android
+R	VBA-M	vbam_libretro_android
+R	SkyEmu	skyemu_libretro_android
+C	SkyEmu	%EMULATOR_SKYEMU% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	GBC.emu	%EMULATOR_GBC-EMU% %DATA%=%ROMPROVIDER%
+C	My OldBoy!	%EMULATOR_MY-OLDBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Linkboy	%EMULATOR_LINKBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Pizza Boy GBC	%EMULATOR_PIZZA-BOY-GBC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	gba	Nintendo Game Boy Advance	agb bin cgb dmg gb gba gbc gbx sgb 7z zip
+R	mGBA	mgba_libretro_android
+R	VBA-M	vbam_libretro_android
+R	VBA Next	vba_next_libretro_android
+R	gpSP	gpsp_libretro_android
+R	NooDS	noods_libretro_android
+C	NooDS	%EMULATOR_NOODS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_LaunchPath%=%ROM%
+R	SkyEmu	skyemu_libretro_android
+C	SkyEmu	%EMULATOR_SKYEMU% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	MesenCE	mesen2_libretro_android
+C	GBA.emu	%EMULATOR_GBA-EMU% %DATA%=%ROMPROVIDER%
+C	My Boy!	%EMULATOR_MY-BOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Linkboy	%EMULATOR_LINKBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Pizza Boy GBA	%EMULATOR_PIZZA-BOY-GBA% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	gbc	Nintendo Game Boy Color	bs cgb dmg gb gbc gbx sgb sfc smc 7z zip
+R	Gambatte	gambatte_libretro_android
+R	SameBoy	sameboy_libretro_android
+R	Gearboy	gearboy_libretro_android
+R	TGB Dual	tgbdual_libretro_android
+R	DoubleCherryGB	DoubleCherryGB_libretro_android
+R	IroGB	irogb_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	bsnes	bsnes_libretro_android
+R	mGBA	mgba_libretro_android
+R	VBA-M	vbam_libretro_android
+R	SkyEmu	skyemu_libretro_android
+C	SkyEmu	%EMULATOR_SKYEMU% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	GBC.emu	%EMULATOR_GBC-EMU% %DATA%=%ROMPROVIDER%
+C	My OldBoy!	%EMULATOR_MY-OLDBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Linkboy	%EMULATOR_LINKBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Pizza Boy GBC	%EMULATOR_PIZZA-BOY-GBC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	gc	Nintendo GameCube	ciso dff dol elf gcm gcz iso json m3u rvz tgc wad wbfs wia 7z zip
+R	Dolphin	dolphin_libretro_android
+C	Dolphin	%EMULATOR_DOLPHIN% %ACTION%=android.intent.action.MAIN %CATEGORY%=android.intent.category.LEANBACK_LAUNCHER %EXTRA_AutoStartFile%=%ROMSAF%
+C	Dolphin MMJR	%EMULATOR_DOLPHIN-MMJR% %ACTION%=android.intent.action.VIEW %EXTRA_AutoStartFile%=%ROMSAF%
+C	Dolphin MMJR2	%EMULATOR_DOLPHIN-MMJR2% %ACTION%=android.intent.action.VIEW %EXTRA_AutoStartFile%=%ROMSAF%
+S	genesis	Sega Genesis	32x 68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMPROVIDER%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	gmaster	Hartung Game Master	bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=gmaster
+S	gx4000	Amstrad GX4000	bin cdt cpr dsk kcr m3u sna tap tar voc 7z zip
+R	Caprice32	cap32_libretro_android
+R	CrocoDS	crocods_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=gx4000
+S	intellivision	Mattel Electronics Intellivision	bin int rom 7z zip
+R	FreeIntv	freeintv_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=intv
+S	j2me	Java 2 Micro Edition (J2ME)	jar 7z zip
+C	J2ME Loader	%EMULATOR_J2ME-LOADER% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMPROVIDER%
+C	JL-Mod	%EMULATOR_JL-MOD% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMPROVIDER%
+R	SquirrelJME	squirreljme_libretro_android
+S	laserdisc	LaserDisc Games	dirksimple ogv 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+R	DirkSimple	dirksimple_libretro_android
+S	lcdgames	LCD Handheld Games	mgw 7z zip
+R	Multi (MESS)	mamemess_libretro_android
+C	MAME4droid Current Local Artwork	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-artpath '%FOLDER%/artwork'" %DATA%=%ROMPROVIDER%
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+R	Handheld Electronic (GW)	gw_libretro_android
+S	lowresnx	LowRes NX Fantasy Console	nx
+R	LowRes NX	lowresnx_libretro_android
+S	lutro	Lutro Game Engine	lua lutro 7z zip
+R	Lutro	lutro_libretro_android
+S	macintosh	Apple Macintosh	dsk img
+C	MAME4droid Current Mac SE Bootable	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=macse
+C	MAME4droid Current Mac SE Boot Disk	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 %GAMEDIRRAW%/boot.dsk -flop2 '%ROMRAW%'" %DATA%=macse
+C	MAME4droid Current Mac Plus Bootable	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=macplus
+C	MAME4droid Current Mac Plus Boot Disk	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 %GAMEDIRRAW%/boot.dsk -flop2 '%ROMRAW%'" %DATA%=macplus
+R	Mini vMac	minivmac_libretro_android
+S	mame	Multiple Arcade Machine Emulator	cmd neo 7z zip
+R	MAME - Current	mamearcade_libretro_android
+R	MAME 2010	mame2010_libretro_android
+R	MAME 2003-Plus	mame2003_plus_libretro_android
+R	MAME 2003	mame2003_libretro_android
+R	MAME 2000	mame2000_libretro_android
+R	HBMAME	hbmame_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	NEO.emu	%EMULATOR_NEO-EMU% %DATA%=%ROMSAF%
+R	FinalBurn Neo	fbneo_libretro_android
+R	FB Alpha 2012	fbalpha2012_libretro_android
+R	Geolith	geolith_libretro_android
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+R	DICE	dice_libretro_android
+R	Supermodel	supermodel_libretro_android
+C	SUPER3	%EMULATOR_SUPER3% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	mark3	Sega Mark III	68k bin bms chd col cue gen gg iso m3u md mdx rom sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	SMS Plus GX	smsplus_libretro_android
+R	Gearsystem	gearsystem_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMPROVIDER%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+C	MasterGear	%EMULATOR_MASTERGEAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	mastersystem	Sega Master System	68k bin bms chd col cue gen gg iso m3u md mdx rom sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	SMS Plus GX	smsplus_libretro_android
+R	Gearsystem	gearsystem_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMPROVIDER%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+C	MasterGear	%EMULATOR_MASTERGEAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	megacd	Sega Mega-CD	68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMSAF%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	megacdjp	Sega Mega-CD	68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMSAF%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	megadrive	Sega Mega Drive	32x 68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMPROVIDER%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	megadrivejp	Sega Mega Drive	32x 68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMPROVIDER%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	megaduck	Creatronic Mega Duck	bin 7z zip
+R	SameDuck	sameduck_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=megaduck
+S	mess	Multi Emulator Super System	chd 7z zip
+R	Multi (MESS)	mamemess_libretro_android
+S	model2	Sega Model 2	7z zip
+R	MAME - Current	mamearcade_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+S	model3	Sega Model 3	7z zip
+R	Supermodel	supermodel_libretro_android
+C	SUPER3	%EMULATOR_SUPER3% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+R	MAME - Current	mamearcade_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+S	moto	Thomson MO/TO Series	fd k7 m5 m7 rom sap 7z zip
+R	Theodore	theodore_libretro_android
+S	msx	MSX	cas col di1 di2 dmk dsk fd1 fd2 m3u mx1 mx2 ogv ri rom sc sg wav xsa 7z zip
+R	blueMSX	bluemsx_libretro_android
+R	fMSX	fmsx_libretro_android
+C	fMSX	%EMULATOR_FMSX% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	MSX.emu	%EMULATOR_MSX-EMU% %DATA%=%ROMSAF%
+S	msx1	MSX1	cas col di1 di2 dmk dsk fd1 fd2 m3u mx1 mx2 ogv ri rom sc sg wav xsa 7z zip
+R	blueMSX	bluemsx_libretro_android
+R	fMSX	fmsx_libretro_android
+C	fMSX	%EMULATOR_FMSX% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	MSX.emu	%EMULATOR_MSX-EMU% %DATA%=%ROMSAF%
+S	msx2	MSX2	cas col di1 di2 dmk dsk fd1 fd2 m3u mx1 mx2 ogv ri rom sc sg wav xsa 7z zip
+R	blueMSX	bluemsx_libretro_android
+R	fMSX	fmsx_libretro_android
+C	fMSX	%EMULATOR_FMSX% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	MSX.emu	%EMULATOR_MSX-EMU% %DATA%=%ROMSAF%
+S	msxturbor	MSX Turbo R	cas col di1 di2 dmk dsk fd1 fd2 m3u mx1 mx2 ogv ri rom sc sg wav xsa 7z zip
+R	blueMSX	bluemsx_libretro_android
+C	MSX.emu	%EMULATOR_MSX-EMU% %DATA%=%ROMSAF%
+S	multivision	Othello Multivision	bin gg rom sg sms 7z zip
+R	Gearsystem	gearsystem_libretro_android
+C	MasterGear	%EMULATOR_MASTERGEAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	n3ds	Nintendo 3DS	3ds 3dsx app axf cci cxi elf z3dsx zcci zcxi 7z zip
+R	Azahar	azahar_libretro
+C	Azahar	%EMULATOR_AZAHAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+C	AzaharPlus	%EMULATOR_AZAHARPLUS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+R	Citra	citra_libretro_android
+R	Citra 2018	citra2018_libretro_android
+C	Citra	%EMULATOR_CITRA% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+C	Citra Canary	%EMULATOR_CITRA-CANARY% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+C	Citra MMJ	%EMULATOR_CITRA-MMJ% %EXTRA_GamePath%=%ROM%
+C	Mandarine	%EMULATOR_MANDARINE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+C	Lime3DS	%EMULATOR_LIME3DS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+C	Panda3DS	%EMULATOR_PANDA3DS% %DATA%=%ROMPROVIDER%
+S	n64	Nintendo 64	app bin d64 n64 ndd u1 v64 z64 7z zip
+R	Mupen64Plus-Next	mupen64plus_next_gles3_libretro_android
+C	M64Plus FZ	%EMULATOR_M64PLUS-FZ% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Mupen64Plus AE	%EMULATOR_MUPEN64PLUS-AE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+R	ParaLLEl N64	parallel_n64_libretro_android
+C	Native port	%ANDROIDAPP%=%FILEINJECT%
+S	n64dd	Nintendo 64DD	bin d64 n64 ndd u1 v64 z64 7z zip
+R	Mupen64Plus-Next	mupen64plus_next_gles3_libretro_android
+C	M64Plus FZ	%EMULATOR_M64PLUS-FZ% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Mupen64Plus AE	%EMULATOR_MUPEN64PLUS-AE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+R	ParaLLEl N64	parallel_n64_libretro_android
+S	naomi	Sega NAOMI	bin dat elf lst 7z zip
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	naomi2	Sega NAOMI 2	bin dat elf lst 7z zip
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	naomigd	Sega NAOMI GD-ROM	bin dat elf lst 7z zip
+R	Flycast	flycast_libretro_android
+C	Flycast	%EMULATOR_FLYCAST% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	nds	Nintendo DS	app bin dsi ids nds 7z zip
+R	melonDS DS	melondsds_libretro_android
+R	melonDS	melonds_libretro_android
+C	melonDS	%EMULATOR_MELONDS% %ACTION%=me.magnum.melonds.LAUNCH_ROM %EXTRA_uri%=%ROMSAF%
+C	melonDS Nightly	%EMULATOR_MELONDS-NIGHTLY% %ACTION%=me.magnum.melonds.nightly.LAUNCH_ROM %EXTRA_uri%=%ROMSAF%
+C	WatermelonDS	%EMULATOR_WATERMELONDS% %ACTION%=me.magnum.melonds.LAUNCH_ROM %EXTRA_uri%=%ROMSAF%
+C	SeedlessDS	%EMULATOR_SEEDLESSDS% %EXTRA_rom_path%=%ROM%
+R	DeSmuME	desmume_libretro_android
+R	DeSmuME 2015	desmume2015_libretro_android
+R	NooDS	noods_libretro_android
+C	NooDS	%EMULATOR_NOODS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_LaunchPath%=%ROM%
+C	DraStic	%EMULATOR_DRASTIC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+R	SkyEmu	skyemu_libretro_android
+C	SkyEmu	%EMULATOR_SKYEMU% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	neogeo	SNK Neo Geo	neo 7z zip
+R	FinalBurn Neo	fbneo_libretro_android
+R	Geolith	geolith_libretro_android
+C	NEO.emu	%EMULATOR_NEO-EMU% %DATA%=%ROMSAF%
+R	MAME - Current	mamearcade_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	neogeocd	SNK Neo Geo CD	chd cue
+R	NeoCD	neocd_libretro_android
+R	Geolith	geolith_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cdrm '%ROMRAW%'" %DATA%=neocdz
+S	neogeocdjp	SNK Neo Geo CD	chd cue
+R	NeoCD	neocd_libretro_android
+R	Geolith	geolith_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cdrm '%ROMRAW%'" %DATA%=neocdz
+S	nes	Nintendo Entertainment System	3dsen fds nes unf unif 7z zip
+R	Mesen	mesen_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	Nestopia UE	nestopia_libretro_android
+R	FCEUmm	fceumm_libretro_android
+R	QuickNES	quicknes_libretro_android
+R	RustyNES	rustynes_libretro_android
+C	NES.emu	%EMULATOR_NES-EMU% %DATA%=%ROMPROVIDER%
+C	iNES	%EMULATOR_INES% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Nesoid	%EMULATOR_NESOID% %ACTION%=android.intent.action.VIEW %DATA%=%ROM%
+S	ngage	Nokia N-Gage	json
+C	EKA2L1	%EMULATOR_EKA2L1% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	ngp	SNK Neo Geo Pocket	ngc ngp ngpc npc 7z zip
+R	Beetle NeoPop	mednafen_ngp_libretro_android
+R	RACE	race_libretro_android
+C	NGP.emu	%EMULATOR_NGP-EMU% %DATA%=%ROMPROVIDER%
+S	ngpc	SNK Neo Geo Pocket Color	ngc ngp ngpc npc 7z zip
+R	Beetle NeoPop	mednafen_ngp_libretro_android
+R	RACE	race_libretro_android
+C	NGP.emu	%EMULATOR_NGP-EMU% %DATA%=%ROMPROVIDER%
+S	odyssey2	Magnavox Odyssey 2	bin 7z zip
+R	O2EM	o2em_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=odyssey2
+S	openbor	OpenBOR Game Engine	openbor
+C	OpenBOR	%EMULATOR_OPENBOR% %ACTION%=android.intent.action.MAIN
+S	oric	Tangerine Computer Systems Oric	dsk ort tap wav
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -autoboot_delay '4' -autoboot_command 'cload\"\"\n' -cass '%ROMRAW%'" %DATA%=oric1
+S	palm	Palm OS	img pqa prc 7z zip
+R	O2EM	mu_libretro_android
+S	pc	IBM PC	bat com conf cue dosz exe img iso 7z zip
+R	DOSBox-Pure	dosbox_pure_libretro_android
+R	DOSBox-Core	dosbox_core_libretro_android
+R	DOSBox-SVN	dosbox_svn_libretro_android
+R	VirtualXT	virtualxt_libretro_android
+S	pc88	NEC PC-8800 Series	88d cmt d88 m3u t88 u88
+R	QUASI88	quasi88_libretro_android
+S	pc98	NEC PC-9800 Series	2hd 88d 98d d88 d98 cmd dup fdd fdi hdd hdi hdm hdn m3u nhd tfd thd xdf 7z zip
+R	Neko Project II Kai	np2kai_libretro_android
+R	Neko Project II	nekop2_libretro_android
+S	pcarcade	PC Arcade Systems	desktop
+C	Winlator Cmod	%EMULATOR_WINLATOR-CMOD% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod Glibc	%EMULATOR_WINLATOR-GLIBC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod PRoot	%EMULATOR_WINLATOR-PROOT% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	WinNative	%EMULATOR_WINNATIVE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+S	pcengine	NEC PC Engine	ccd chd cue img iso m3u pce rom sgx toc 7z zip
+R	Beetle PCE	mednafen_pce_libretro_android
+R	Beetle PCE FAST	mednafen_pce_fast_libretro_android
+R	Beetle SuperGrafx	mednafen_supergrafx_libretro_android
+R	Geargrafx	geargrafx_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	PCE.emu	%EMULATOR_PCE-EMU% %DATA%=%ROMPROVIDER%
+S	pcenginecd	NEC PC Engine CD	ccd chd cue img iso m3u pce sgx toc 7z zip
+R	Beetle PCE	mednafen_pce_libretro_android
+R	Beetle PCE FAST	mednafen_pce_fast_libretro_android
+R	Beetle SuperGrafx	mednafen_supergrafx_libretro_android
+R	Geargrafx	geargrafx_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	PCE.emu	%EMULATOR_PCE-EMU% %DATA%=%ROMSAF%
+S	pcfx	NEC PC-FX	ccd chd cue m3u toc 7z zip
+R	Beetle PC-FX	mednafen_pcfx_libretro_android
+S	pico8	PICO-8 Fantasy Console	p8 png
+C	PICO-8	%EMULATOR_PICO-8% %DATA%=%ROMSAF%
+R	Fake-08	fake08_libretro_android
+R	Retro8	retro8_libretro_android
+C	Pixl8	%EMULATOR_PIXL8% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Infinity	%EMULATOR_INFINITY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	plus4	Commodore Plus/4	bin cmd crt d2m d4m d64 d6z d71 d7z d80 d81 d82 d8z g41 g4z g64 g6z gz lnx m3u nbz nib p00 prg t64 tap vfl vsf x64 x6z 7z zip
+R	VICE xplus4	vice_xplus4_libretro_android
+S	pokemini	Nintendo Pokémon Mini	min 7z zip
+R	PokeMini	pokemini_libretro_android
+S	ports	Ports	app idtech exe game phd port psx
+R	ECWolf (Wolfenstein 3D)	ecwolf_libretro_android
+R	CannonBall (OutRun)	cannonball_libretro_android
+C	Craft (Minecraft)	%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/craft_libretro_android.so
+C	Mr.Boom (Bomberman)	%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mrboom_libretro_android.so
+R	NXEngine (Cave Story)	nxengine_libretro_android
+R	drs (Cave Story)	doukutsu_rs_libretro_android
+R	OpenLara (Tomb Raider)	openlara_libretro_android
+R	Super Bros War	superbroswar_libretro_android
+C	Starboard	%EMULATOR_STARBOARD% %EXTRA_port_file%=%ROM%
+C	idTech4A++	%EMULATOR_IDTECH4A++% %ACTIVITY_CLEAR_TASK% %EXTRA_game%=%INJECT%=%ROM% %EXTRA_command%=%INJECT%=%BASENAME%.commands
+C	Native port	%ANDROIDAPP%=%FILEINJECT%
+S	ps2	Sony PlayStation 2	bin chd ciso cso dump elf gz m3u mdf img iso isz ngr nrg
+R	PCEE2	pcee2_libretro_android
+R	LRPS2	pcsx2_libretro_android
+C	NetherSX2	%EMULATOR_NETHERSX2% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.MAIN %EXTRA_bootPath%=%ROMSAF%
+C	NetherSX2-Turnip	%EMULATOR_NETHERSX2-TURNIP% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.MAIN %EXTRA_bootPath%=%ROMSAF%
+C	NetherSX2-Turnip Classic	%EMULATOR_NETHERSX2-TURNIP-CLASSIC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.MAIN %EXTRA_bootPath%=%ROMSAF%
+C	AetherSX2	%EMULATOR_NETHERSX2% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.MAIN %EXTRA_bootPath%=%ROMSAF%
+C	ARMSX2	%EMULATOR_ARMSX2% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	EmuCoreX	%EMULATOR_EMUCOREX% %ACTIVITY_CLEAR_TASK% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Play!	%EMULATOR_PLAY!% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	ps3	Sony PlayStation 3	iso ps3
+C	aPS3e Game Serial	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_game_dir%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/aps3e/config/dev_hdd0/game/%INJECT%=%BASENAME%.ps3
+C	aPS3e Directory	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_game_dir%=%ROM%
+C	aPS3e ISO	%EMULATOR_APS3E% %ACTION%=aenu.intent.action.APS3E %EXTRA_iso_uri%=%ROMSAF%
+C	ARMSX3 Game Serial	%EMULATOR_ARMSX3% %ACTION%=android.intent.action.VIEW %EXTRA_title_id%=%INJECT%=%BASENAME%.ps3
+C	ARMSX3 Directory or ISO	%EMULATOR_ARMSX3% %EXTRA_path%=%ROM%
+C	EmuCoreC Directory or ISO	%EMULATOR_EMUCOREC% %EXTRA_gamePath%=%ROM%
+S	ps4	Sony PlayStation 4	ps4
+C	BachataS4	%EMULATOR_BACHATAS4% %EXTRA_game_id%=%INJECT%=%BASENAME%.ps4
+S	psp	Sony PlayStation Portable	chd cso elf iso pbp prx 7z zip
+R	PPSSPP	ppsspp_libretro_android
+C	PPSSPP	%EMULATOR_PPSSPP% %ACTION%=android.intent.action.VIEW %CATEGORY%=android.intent.category.DEFAULT %DATA%=%ROMSAF%
+S	psvita	Sony PlayStation Vita	psvita
+C	Vita3K	%EMULATOR_VITA3K% %EXTRAARRAY_AppStartParameters%=-r,%INJECT%=%BASENAME%.psvita
+C	EmuCoreV	%EMULATOR_EMUCOREV% %EXTRAARRAY_AppStartParameters%=-r,%INJECT%=%BASENAME%.psvita
+S	psx	Sony PlayStation	bin cbn ccd chd cue ecm exe img iso m3u mdf mds minipsf pbp psexe psf toc z znx 7z zip
+R	Beetle PSX	mednafen_psx_libretro_android
+R	Beetle PSX HW	mednafen_psx_hw_libretro_android
+R	PCSX ReARMed	pcsx_rearmed_libretro_android
+R	SwanStation	swanstation_libretro_android
+C	DuckStation	%EMULATOR_DUCKSTATION% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRABOOL_resumeState%=false %EXTRA_bootPath%=%ROMSAF%
+C	ARMSX1	%EMULATOR_ARMSX1% %DATA%=%ROMSAF%
+C	ePSXe	%EMULATOR_EPSXE% %ACTION%=android.intent.action.MAIN %EXTRA_com.epsxe.ePSXe.isoName%=%ROM%
+C	FPseNG	%EMULATOR_FPSE-NG% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+C	FPse	%EMULATOR_FPSE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	pv1000	Casio PV-1000	bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=pv1000
+S	quake	Quake	idtech pak pk3
+R	TyrQuake	tyrquake_libretro_android
+R	vitaQuake 2	vitaquake2_libretro_android
+R	vitaQuake 2 [Rogue]	vitaquake2-rogue_libretro_android
+R	vitaQuake 2 [Xatrix]	vitaquake2-xatrix_libretro_android
+R	vitaQuake 2 [Zaero]	vitaquake2-zaero_libretro_android
+C	idTech4A++	%EMULATOR_IDTECH4A++% %ACTIVITY_CLEAR_TASK% %EXTRA_game%=%INJECT%=%ROM% %EXTRA_command%=%INJECT%=%BASENAME%.commands
+S	samcoupe	MGT SAM Coupé	dsk mgt sad sbt 7z zip
+C	Speccy	%EMULATOR_SPECCY% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	satellaview	Nintendo Satellaview	bml bs fig sfc smc swc st 7z zip
+R	Snes9x - Current	snes9x_libretro_android
+R	Snes9x 2010	snes9x2010_libretro_android
+R	Snes9x 2005 Plus	snes9x2005_plus_libretro_android
+C	Snes9x EX+	%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%
+R	bsnes	bsnes_libretro_android
+R	bsnes-hd	bsnes_hd_beta_libretro_android
+R	bsnes-jg	bsnes-jg_libretro_android
+R	bsnes-mercury Accuracy	bsnes_mercury_accuracy_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+S	saturn	Sega Saturn	bin ccd chd cue iso m3u mds toc 7z zip
+R	Beetle Saturn	mednafen_saturn_libretro_android
+R	YabaSanshiro	yabasanshiro_libretro_android
+C	Yaba Sanshiro 2	%EMULATOR_YABASANSHIRO-2% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %EXTRA_org.uoyabause.android.FileNameUri%=%ROMSAF%
+R	Yabause	yabause_libretro_android
+C	Saturn.emu	%EMULATOR_SATURN-EMU% %DATA%=%ROMSAF%
+S	saturnjp	Sega Saturn	bin ccd chd cue iso m3u mds toc 7z zip
+R	Beetle Saturn	mednafen_saturn_libretro_android
+R	YabaSanshiro	yabasanshiro_libretro_android
+C	Yaba Sanshiro 2	%EMULATOR_YABASANSHIRO-2% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %EXTRA_org.uoyabause.android.FileNameUri%=%ROMSAF%
+R	Yabause	yabause_libretro_android
+C	Saturn.emu	%EMULATOR_SATURN-EMU% %DATA%=%ROMSAF%
+S	scummvm	ScummVM Game Engine	scummvm svm
+R	ScummVM	scummvm_libretro_android
+C	ScummVM	%EMULATOR_SCUMMVM% %ACTION%=android.intent.action.MAIN %CATEGORY%=android.intent.action.MAIN %DATA%=%INJECT%=%ROM%
+S	scv	Epoch Super Cassette Vision	0 bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=scv
+S	sega32x	Sega Mega Drive 32X	32x 68k bin chd cue gen iso m3u md smd sms 7z zip
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+S	sega32xjp	Sega Super 32X	32x 68k bin chd cue gen iso m3u md smd sms 7z zip
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+S	sega32xna	Sega Genesis 32X	32x 68k bin chd cue gen iso m3u md smd sms 7z zip
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+S	segacd	Sega CD	68k bin bms chd cue gen gg iso m3u md mdx sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	PicoDrive	picodrive_libretro_android
+R	BlastEm	blastem_libretro_android
+R	ClownMDEmu	clownmdemu_libretro_android
+C	MD.emu	%EMULATOR_MD-EMU% %DATA%=%ROMSAF%
+C	Pizza Boy SC	%EMULATOR_PIZZA-BOY-SC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%
+S	sfc	Nintendo SFC (Super Famicom)	bin bml bs bsx dx2 fig gd3 gd7 mgd sfc smc st swc 7z zip
+R	Snes9x - Current	snes9x_libretro_android
+R	Snes9x 2010	snes9x2010_libretro_android
+R	Snes9x 2005 Plus	snes9x2005_plus_libretro_android
+C	Snes9x EX+	%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%
+R	bsnes	bsnes_libretro_android
+R	bsnes-hd	bsnes_hd_beta_libretro_android
+R	bsnes-jg	bsnes-jg_libretro_android
+R	bsnes-mercury Accuracy	bsnes_mercury_accuracy_libretro_android
+R	Beetle Supafaust	mednafen_supafaust_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+S	sg-1000	Sega SG-1000	68k bin bms chd cue gen gg iso m3u md mdx ri rom sg sgd smd sms 7z zip
+R	Genesis Plus GX	genesis_plus_gx_libretro_android
+R	Genesis Plus GX Wide	genesis_plus_gx_wide_libretro_android
+R	Gearsystem	gearsystem_libretro_android
+R	BlastEm	blastem_libretro_android
+R	blueMSX	bluemsx_libretro_android
+C	MasterGear	%EMULATOR_MASTERGEAR% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	sgb	Nintendo Super Game Boy	gb gbc sgb 7z zip
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+R	SameBoy	sameboy_libretro_android
+R	mGBA	mgba_libretro_android
+S	snes	Nintendo SNES (Super Nintendo)	bin bml bs bsx dx2 fig gd3 gd7 mgd sfc smc st swc 7z zip
+R	Snes9x - Current	snes9x_libretro_android
+R	Snes9x 2010	snes9x2010_libretro_android
+R	Snes9x 2005 Plus	snes9x2005_plus_libretro_android
+C	Snes9x EX+	%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%
+R	bsnes	bsnes_libretro_android
+R	bsnes-hd	bsnes_hd_beta_libretro_android
+R	bsnes-jg	bsnes-jg_libretro_android
+R	bsnes-mercury Accuracy	bsnes_mercury_accuracy_libretro_android
+R	Beetle Supafaust	mednafen_supafaust_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+S	snesna	Nintendo SNES (Super Nintendo)	bin bml bs bsx dx2 fig gd3 gd7 mgd sfc smc st swc 7z zip
+R	Snes9x - Current	snes9x_libretro_android
+R	Snes9x 2010	snes9x2010_libretro_android
+R	Snes9x 2005 Plus	snes9x2005_plus_libretro_android
+C	Snes9x EX+	%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%
+R	bsnes	bsnes_libretro_android
+R	bsnes-hd	bsnes_hd_beta_libretro_android
+R	bsnes-jg	bsnes-jg_libretro_android
+R	bsnes-mercury Accuracy	bsnes_mercury_accuracy_libretro_android
+R	Beetle Supafaust	mednafen_supafaust_libretro_android
+R	Mesen-S	mesen-s_libretro_android
+R	MesenCE	mesen2_libretro_android
+S	spectravideo	Spectravideo	cas col dsk m3u mx1 mx2 ri rom sc sg 7z zip
+R	blueMSX	bluemsx_libretro_android
+S	steam	Valve Steam	desktop pcgame steam
+C	GameNative	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=STEAM %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameHub Lite	%EMULATOR_GAMEHUB-LITE% %ACTION%=gamehub.lite.LAUNCH_GAME %EXTRABOOL_autoStartGame%=true %EXTRA_steamAppId%=%INJECT%=%ROM% %EXTRA_localGameId%=%INJECT%=%ROM%
+C	GameHub Lite Local	%EMULATOR_GAMEHUB-LITE% %ACTION%=gamehub.lite.LAUNCH_GAME %EXTRABOOL_autoStartGame%=true %EXTRA_localGameId%=%INJECT%=%ROM%
+C	WinNative	%EMULATOR_WINNATIVE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+S	stv	Sega Titan Video Game System	7z zip
+R	MAME - Current	mamearcade_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%'" %DATA%=%ROMPROVIDER%
+C	MAME4droid	%EMULATOR_MAME4DROID% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	sufami	Bandai SuFami Turbo	bml bs fig sfc smc st 7z zip
+R	Snes9x - Current	snes9x_libretro_android
+R	Snes9x 2010	snes9x2010_libretro_android
+R	Snes9x 2005 Plus	snes9x2005_plus_libretro_android
+C	Snes9x EX+	%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%
+R	bsnes	bsnes_libretro_android
+R	bsnes-hd	bsnes_hd_beta_libretro_android
+R	bsnes-jg	bsnes-jg_libretro_android
+R	bsnes-mercury Accuracy	bsnes_mercury_accuracy_libretro_android
+S	supergrafx	NEC SuperGrafx	ccd chd cue pce rom sgx 7z zip
+R	Beetle SuperGrafx	mednafen_supergrafx_libretro_android
+R	Beetle PCE	mednafen_pce_libretro_android
+R	Geargrafx	geargrafx_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	PCE.emu	%EMULATOR_PCE-EMU% %DATA%=%ROMPROVIDER%
+S	supervision	Watara Supervision	bin sv 7z zip
+R	Potator	potator_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=svision
+S	supracan	Funtech Super A'Can	bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=supracan
+S	switch	Nintendo Switch	nca nro nso nsp xci
+C	Eden	%EMULATOR_EDEN% %ACTION%=android.nfc.action.TECH_DISCOVERED %DATA%=%ROMPROVIDER%
+C	Eden Nightly	%EMULATOR_EDEN-NIGHTLY% %ACTION%=android.nfc.action.TECH_DISCOVERED %DATA%=%ROMPROVIDER%
+C	Kenji-NX	%EMULATOR_KENJI-NX% %ACTION%=org.kenjinx.android.LAUNCH_GAME %EXTRA_bootPath%=%ROMSAF%
+C	Skyline	%EMULATOR_SKYLINE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	symbian	Symbian	json
+C	EKA2L1	%EMULATOR_EKA2L1% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	tanodragon	Tano Dragon	cas ccc dsk rom 7z zip
+C	MAME4droid Current [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%ROMPATHRAW%/dragon32' -autoboot_delay '4' -autoboot_command 'cloadm\"\"\n' -cass '%ROMRAW%'" %DATA%=tanodr64
+C	MAME4droid Current [Cartridge]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%ROMPATHRAW%/dragon32' -cart '%ROMRAW%'" %DATA%=tanodr64
+S	tg16	NEC TurboGrafx-16	ccd chd cue img iso m3u pce rom sgx toc 7z zip
+R	Beetle PCE	mednafen_pce_libretro_android
+R	Beetle PCE FAST	mednafen_pce_fast_libretro_android
+R	Beetle SuperGrafx	mednafen_supergrafx_libretro_android
+R	Geargrafx	geargrafx_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	PCE.emu	%EMULATOR_PCE-EMU% %DATA%=%ROMPROVIDER%
+S	tg-cd	NEC TurboGrafx-CD	ccd chd cue img iso m3u pce sgx toc 7z zip
+R	Beetle PCE	mednafen_pce_libretro_android
+R	Beetle PCE FAST	mednafen_pce_fast_libretro_android
+R	Beetle SuperGrafx	mednafen_supergrafx_libretro_android
+R	Geargrafx	geargrafx_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	PCE.emu	%EMULATOR_PCE-EMU% %DATA%=%ROMSAF%
+S	ti99	Texas Instruments TI-99	rpk 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -ioport peb -ioport:peb:slot3 speechadapter -cart '%ROMRAW%'" %DATA%=ti99_4a
+S	tic80	TIC-80 Fantasy Computer	tic
+R	TIC-80	tic80_libretro_android
+S	to8	Thomson TO8	fd k7 m5 m7 rom sap 7z zip
+R	Theodore	theodore_libretro_android
+S	triforce	Namco-Sega-Nintendo Triforce	ciso dff dol elf gcm gcz iso json m3u rvz tgc wad wbfs wia 7z zip
+R	Dolphin	dolphin_libretro_android
+C	Dolphin	%EMULATOR_DOLPHIN% %ACTION%=android.intent.action.MAIN %CATEGORY%=android.intent.category.LEANBACK_LAUNCHER %EXTRA_AutoStartFile%=%ROMSAF%
+S	type-x	Taito Type X	desktop
+C	Winlator Cmod	%EMULATOR_WINLATOR-CMOD% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod Glibc	%EMULATOR_WINLATOR-GLIBC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod PRoot	%EMULATOR_WINLATOR-PROOT% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	WinNative	%EMULATOR_WINNATIVE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+S	uzebox	Uzebox Open Source Console	uze 7z zip
+R	Uzem	uzem_libretro_android
+S	vectrex	GCE Vectrex	bin gam vc vec 7z zip
+R	vecx	vecx_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=vectrex
+S	vic20	Commodore VIC-20	a0 b0 bin cmd crt d2m d4m d64 d6z d71 d7z d80 d81 d82 d8z g41 g4z g64 g6z gz lnx m3u nbz nib p00 prg rom t64 tap vfl vsf x64 x6z 7z zip
+R	VICE xvic	vice_xvic_libretro_android
+S	videopac	Philips Videopac G7000	bin 7z zip
+R	O2EM	o2em_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=videopac
+S	vircon32	Vircon32 Virtual Console	v32 7z zip
+R	Vircon32	vircon32_libretro_android
+S	virtualboy	Nintendo Virtual Boy	bin vb vboy 7z zip
+R	Beetle VB	mednafen_vb_libretro_android
+C	Virtual Virtual Boy	%EMULATOR_VIRTUAL-VIRTUAL-BOY% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%
+S	vpinball	Visual Pinball	vpinball vpt vpx
+C	Visual Pinball	%EMULATOR_VISUAL-PINBALL% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %DATA%=%ROMSAF%
+S	vsmile	VTech V.Smile	bin 7z zip
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cart '%ROMRAW%'" %DATA%=vsmile
+C	D.Smile	%EMULATOR_DSMILE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+S	wasm4	WASM-4 Fantasy Console	wasm 7z zip
+R	WASM-4	wasm4_libretro_android
+S	wii	Nintendo Wii	ciso dff dol elf gcm gcz iso json m3u rvz tgc wad wbfs wia 7z zip
+R	Dolphin	dolphin_libretro_android
+C	Dolphin	%EMULATOR_DOLPHIN% %ACTION%=android.intent.action.MAIN %CATEGORY%=android.intent.category.LEANBACK_LAUNCHER %EXTRA_AutoStartFile%=%ROMSAF%
+C	Dolphin MMJR	%EMULATOR_DOLPHIN-MMJR% %ACTION%=android.intent.action.VIEW %EXTRA_AutoStartFile%=%ROMSAF%
+C	Dolphin MMJR2	%EMULATOR_DOLPHIN-MMJR2% %ACTION%=android.intent.action.VIEW %EXTRA_AutoStartFile%=%ROMSAF%
+S	wiiu	Nintendo Wii U	elf rpx tmd wua wud wuhb wux
+C	Cemu	%EMULATOR_CEMU% %DATA%=%ROMSAF%
+R	Cemu	cemu_libretro_android
+S	windows	Microsoft Windows	amazon desktop epic gog pcgame steam
+C	Winlator Cmod	%EMULATOR_WINLATOR-CMOD% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod Glibc	%EMULATOR_WINLATOR-GLIBC% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	Winlator Cmod PRoot	%EMULATOR_WINLATOR-PROOT% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+C	GameNative Steam	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=STEAM %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameNative Epic	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=EPIC %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameNative GOG	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=GOG %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameNative Amazon	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=AMAZON %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameNative Custom Game	%EMULATOR_GAMENATIVE% %ACTION%=app.gamenative.LAUNCH_GAME %EXTRA_game_source%=CUSTOM_GAME %EXTRAINTEGER_app_id%=%INJECT%=%ROM%
+C	GameHub Lite	%EMULATOR_GAMEHUB-LITE% %ACTION%=gamehub.lite.LAUNCH_GAME %EXTRABOOL_autoStartGame%=true %EXTRA_steamAppId%=%INJECT%=%ROM%
+C	GameHub Lite Local	%EMULATOR_GAMEHUB-LITE% %ACTION%=gamehub.lite.LAUNCH_GAME %EXTRABOOL_autoStartGame%=true %EXTRA_localGameId%=%INJECT%=%ROM%
+C	WinNative	%EMULATOR_WINNATIVE% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_shortcut_path%=%ROM%
+S	windows3x	Microsoft Windows 3.x	bat dosz 7z zip
+R	DOSBox-Pure	dosbox_pure_libretro_android
+S	windows9x	Microsoft Windows 9x	bat dosz 7z zip
+R	DOSBox-Pure	dosbox_pure_libretro_android
+S	wonderswan	Bandai WonderSwan	pc2 ws 7z zip
+R	Beetle Cygne	mednafen_wswan_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	Swan.emu	%EMULATOR_SWAN-EMU% %DATA%=%ROMPROVIDER%
+S	wonderswancolor	Bandai WonderSwan Color	pc2 ws wsc 7z zip
+R	Beetle Cygne	mednafen_wswan_libretro_android
+R	MesenCE	mesen2_libretro_android
+C	Swan.emu	%EMULATOR_SWAN-EMU% %DATA%=%ROMPROVIDER%
+S	x1	Sharp X1	2d 2hd 88d cmd d88 dup dx1 hdm tap tfd xdf 7z zip
+R	X Millennium	x1_libretro_android
+C	MAME4droid Current [Diskette]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=x1
+C	MAME4droid Current [Tape]	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -cass1 '%ROMRAW%'" %DATA%=x1
+S	x68000	Sharp X68000	2hd 88d cmd d88 dim dup hdf hdm img m3u xdf 7z zip
+R	PX68k	px68k_libretro_android
+C	MAME4droid Current	%EMULATOR_MAME4DROID-CURRENT% %ACTION%=android.intent.action.VIEW %EXTRA_cli_params%="-rompath '%GAMEDIRRAW%;%FOLDER%' -flop1 '%ROMRAW%'" %DATA%=x68000
+S	xbox	Microsoft Xbox	iso xiso
+C	X1 BOX	%EMULATOR_X1-BOX% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	hakuX	%EMULATOR_HAKUX% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+C	Xenra	%EMULATOR_XENRA% %DATA%=%ROMSAF%
+S	xbox360	Microsoft Xbox 360	iso xex zar
+C	aX360e	%EMULATOR_AX360E% %ACTION%=aenu.intent.action.AX360E %EXTRA_game_uri%=%ROMSAF%
+C	XenDroid	%EMULATOR_XENDROID% %DATA%=%ROMSAF%
+C	Xenra	%EMULATOR_XENRA% %DATA%=%ROMSAF%
+S	zmachine	Infocom Z-machine	dat z1 z2 z3 z4 z5 z6 z7 z8 zlb zblorb
+R	MojoZork	mojozork_libretro_android
+S	zx81	Sinclair ZX81	p tzx 7z zip
+R	EightyOne	81_libretro_android
+S	zxspectrum	Sinclair ZX Spectrum	dsk gz img mgt rzx scl sh sna szx tap trd tzx udi z80 7z zip
+R	Fuse	fuse_libretro_android
+C	Speccy	%EMULATOR_SPECCY% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%
+E	RETROARCH	com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture com.retroarch/com.retroarch.browser.retroactivity.RetroActivityFuture
+E	2600-EMU	com.explusalpha.A2600Emu/com.imagine.BaseActivity
+E	APS3E	aenu.aps3e.premium/aenu.aps3e.EmulatorActivity aenu.aps3e/aenu.aps3e.EmulatorActivity
+E	ARMSX1	com.nanodata.armsx/com.armsx2.Main
+E	ARMSX2	come.nanodata.armsx2/com.armsx2.MainActivity com.armsx2/.MainActivity com.armsx2.nightly/com.armsx2.MainActivity come.nanodata.armsx2/kr.co.iefriends.pcsx2.MainActivity come.nanodata.armsx2.debug/kr.co.iefriends.pcsx2.MainActivity
+E	ARMSX3	com.armsx3/com.armsx2.Main
+E	AX360E	aenu.ax360e/aenu.ax360e.EmulatorActivity aenu.ax360e.free/aenu.ax360e.EmulatorActivity
+E	AZAHAR	org.azahar_emu.azahar/org.citra.citra_emu.activities.EmulationActivity io.github.lime3ds.android/org.citra.citra_emu.activities.EmulationActivity
+E	AZAHARPLUS	io.github.azaharplus.android/org.citra.citra_emu.activities.EmulationActivity
+E	BACHATAS4	com.bachatas4.android/.DirectLaunchActivity com.bachatas4.android.github/com.bachatas4.android.DirectLaunchActivity
+E	C64-EMU	com.explusalpha.C64Emu/com.imagine.BaseActivity
+E	CEMU	info.cemu.cemu/info.cemu.cemu.emulation.EmulationActivity info.cemu.Cemu/info.cemu.Cemu.emulation.EmulationActivity
+E	CITRA	org.citra.citra_emu/.activities.EmulationActivity org.citra.citra_emu/.ui.main.MainActivity
+E	CITRA-CANARY	org.citra.citra_emu.canary/org.citra.citra_emu.activities.EmulationActivity
+E	CITRA-MMJ	org.citra.emu/.ui.EmulationActivity com.antutu.ABenchMark/org.citra.emu.ui.EmulationActivity
+E	COLEM	com.fms.colem.deluxe/com.fms.emulib.TVActivity com.fms.colem/com.fms.emulib.TVActivity
+E	DOLPHIN	org.dolphinemu.dolphinemu/.ui.main.TvMainActivity
+E	DOLPHIN-MMJR	org.mm.jr/org.dolphinemu.dolphinemu.ui.main.MainActivity
+E	DOLPHIN-MMJR2	org.dolphinemu.mmjr/org.dolphinemu.dolphinemu.ui.main.MainActivity
+E	DROIDARCADIA	com.amigan.droidarcadia/.MainActivity
+E	DRASTIC	com.dsemu.drastic/.DraSticActivity
+E	DSMILE	com.dsmile.emulator/.ui.EmuActivity
+E	DUCKSTATION	com.github.stenzek.duckstation/.EmulationActivity
+E	EDEN	dev.eden.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity com.miHoYo.Yuanshen/org.yuzu.yuzu_emu.activities.EmulationActivity
+E	EDEN-NIGHTLY	dev.eden.eden_emulator.nightly/org.yuzu.yuzu_emu.activities.EmulationActivity dev.legacy.eden_emulator.nightly/org.yuzu.yuzu_emu.activities.EmulationActivity com.miHoYo.Yuanshen.nightly/org.yuzu.yuzu_emu.activities.EmulationActivity
+E	EKA2L1	com.github.eka2l1/.emu.EmulatorActivity
+E	EMUCOREC	com.sbro.emucorec/.core.ps3.Emulator
+E	EMUCOREV	com.sbro.emucorev/.core.vita.Emulator
+E	EMUCOREX	com.sbro.emucorex/.MainActivity
+E	EPSXE	com.epsxe.ePSXe/.ePSXe
+E	FLYCAST	com.flycast.emulator/com.flycast.emulator.MainActivity com.flycast.emulator/com.reicast.emulator.MainActivity
+E	FMSX	com.fms.fmsx.deluxe/com.fms.emulib.TVActivity com.fms.fmsx/com.fms.emulib.TVActivity
+E	FPSE	com.emulator.fpse/.Main
+E	FPSE-NG	com.emulator.fpse64/.Main
+E	GAMEHUB-LITE	emuready.gamehub.lite/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity gamehub.lite/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity com.antutu.ABenchMark/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity com.tencent.ig/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity com.ludashi.aibench/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity com.antutu.benchmark.full/com.xj.landscape.launcher.ui.gamedetail.GameDetailActivity
+E	GAMENATIVE	app.gamenative/.MainActivity
+E	GBA-EMU	com.explusalpha.GbaEmu/com.imagine.BaseActivity
+E	GBC-EMU	com.explusalpha.GbcEmu/com.imagine.BaseActivity
+E	HAKUX	com.rfandango.haku_x/.LauncherActivity
+E	IDTECH4A++	com.karin.idTech4Amm/com.n0n3m4.q3e.Q3EMain
+E	INES	com.fms.ines.free/com.fms.emulib.TVActivity
+E	INFINITY	me.dt2dev.infinity/.SchemeActivity
+E	IRATAJAGUAR	ru.vastness.altmer.iratajaguar/.EmulatorActivity
+E	J2ME-LOADER	ru.playsoftware.j2meloader/.MainActivity
+E	JL-MOD	ru.woesss.j2meloader/ru.playsoftware.j2meloader.MainActivity
+E	KENJI-NX	org.kenjinx.android/.MainActivity
+E	LIME3DS	io.github.lime3ds.android/.activities.EmulationActivity
+E	LINKBOY	com.pixelrespawn.linkboy/.EmulatorActivity
+E	LYNX-EMU	com.explusalpha.LynxEmu/com.imagine.BaseActivity
+E	M64PLUS-FZ	org.mupen64plusae.v3.fzurita.amazon/paulscode.android.mupen64plusae.SplashActivity org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity org.mupen64plusae.v3.fzurita/paulscode.android.mupen64plusae.SplashActivity
+E	MAME4DROID-CURRENT	com.seleuco.mame4d2024/com.seleuco.mame4droid.MAME4droid
+E	MAME4DROID	com.seleuco.mame4droid/.MAME4droid
+E	MANDARINE	io.github.mandarine3ds.mandarine/.activities.EmulationActivity
+E	MASTERGEAR	com.fms.mg/com.fms.emulib.TVActivity
+E	MD-EMU	com.explusalpha.MdEmu/com.imagine.BaseActivity
+E	MELONDS	me.magnum.melonds/.ui.emulator.EmulatorActivity me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity
+E	MELONDS-NIGHTLY	me.magnum.melonds.nightly/me.magnum.melonds.ui.emulator.EmulatorActivity
+E	MSX-EMU	com.explusalpha.MsxEmu/com.imagine.BaseActivity
+E	MUPEN64PLUS-AE	org.mupen64plusae.v3.alpha/paulscode.android.mupen64plusae.SplashActivity
+E	MY-BOY	com.fastemulator.gba/.EmulatorActivity
+E	MY-OLDBOY	com.fastemulator.gbc/.EmulatorActivity
+E	NEO-EMU	com.explusalpha.NeoEmu/com.imagine.BaseActivity
+E	NES-EMU	com.explusalpha.NesEmu/com.imagine.BaseActivity
+E	NESOID	com.androidemu.nes/.EmulatorActivity
+E	NETHERSX2	xyz.aethersx2.android/.EmulationActivity
+E	NETHERSX2-TURNIP	xyz.aethersx2.tturnip/xyz.aethersx2.android.EmulationActivity
+E	NETHERSX2-TURNIP-CLASSIC	xyz.aethersx2.cturnip/xyz.aethersx2.android.EmulationActivity
+E	NGP-EMU	com.explusalpha.NgpEmu/com.imagine.BaseActivity
+E	NOODS	com.hydra.noods/.FileBrowser
+E	OPENBOR	org.openbor.engine/.GameActivity
+E	PANDA3DS	com.panda3ds.pandroid/.app.MainActivity
+E	PCE-EMU	com.PceEmu/com.imagine.BaseActivity
+E	PICO-8	io.wip.pico8/com.godot.game.GodotAppLauncher
+E	PIXL8	be.codedreams.pixl8/.MainActivity
+E	PIZZA-BOY-GBA	it.dbtecno.pizzaboygbapro/it.dbtecno.pizzaboygbapro.MainActivity it.dbtecno.pizzaboygba/it.dbtecno.pizzaboygba.MainActivity
+E	PIZZA-BOY-GBC	it.dbtecno.pizzaboypro/it.dbtecno.pizzaboypro.MainActivity it.dbtecno.pizzaboy/it.dbtecno.pizzaboy.MainActivity
+E	PIZZA-BOY-SC	it.dbtecno.pizzaboyscpro/.MainActivity it.dbtecno.pizzaboyscbasic/.MainActivity
+E	PLAY!	com.virtualapplications.play/.MainActivity
+E	PPSSPP	org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity org.ppsspp.ppsspp/.PpssppActivity
+E	REAL3DOPLAYER	ru.vastness.altmer.real3doplayer/.EmulatorActivity
+E	REDREAM	io.recompiled.redream/.MainActivity
+E	RUFFLE	rs.ruffle/.PlayerActivity
+E	SATURN-EMU	com.explusalpha.SaturnEmu/com.imagine.BaseActivity
+E	SCUMMVM	org.scummvm.scummvm.debug/org.scummvm.scummvm.SplashActivity org.scummvm.scummvm/org.scummvm.scummvm.SplashActivity
+E	SEEDLESSDS	com.seedlessds.app/.LaunchGame
+E	SKYEMU	com.sky.SkyEmu/.EnhancedNativeActivity
+E	SKYLINE	skyline.emu/emu.skyline.EmulationActivity
+E	SNES9X-EXPLUS	com.explusalpha.Snes9xPlus/com.imagine.BaseActivity
+E	SPECCY	com.fms.speccy.deluxe/com.fms.emulib.TVActivity com.fms.speccy/com.fms.emulib.TVActivity
+E	STARBOARD	org.force9.starboard/.ui.game.GameActivity
+E	SUPER3	com.izzy2lost.super3/com.izzy2lost.super3.MainActivity
+E	SWAN-EMU	com.explusalpha.SwanEmu/com.imagine.BaseActivity
+E	SWF-PLAYER	com.issess.flashplayerpro/com.issess.flashplayer.player.FlashPlayerActivity com.issess.flashplayer/.player.FlashPlayerActivity
+E	VIRTUAL-VIRTUAL-BOY	com.simongellis.vvb/.MainActivity
+E	VISUAL-PINBALL	org.vpinball.vpinball_bgfx/org.vpinball.app.VPinballActivity org.vpinball.app/.VpxLauncherActivity org.vpinball.app.gl/org.vpinball.app.VPinballActivity
+E	VITA3K	org.vita3k.emulator/.Emulator org.vita3k.emulator.ikhoeyZX/org.vita3k.emulator.Emulator
+E	WATERMELONDS	me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity
+E	WINLATOR-CMOD	com.winlator.cmod/.XServerDisplayActivity com.winlator.vanilla/com.winlator.cmod.XServerDisplayActivity com.ludashi.benchmark/com.winlator.cmod.XServerDisplayActivity com.tencent.ig/com.winlator.cmod.XServerDisplayActivity
+E	WINLATOR-GLIBC	com.winlator/.XServerDisplayActivity
+E	WINLATOR-PROOT	com.cmodded.winlator/com.winlator.XServerDisplayActivity
+E	WINNATIVE	com.winnative.cmod/com.winlator.cmod.runtime.display.XServerDisplayActivity com.antutu.ABenchMark/com.winlator.cmod.runtime.display.XServerDisplayActivity com.ludashi.benchmark/com.winlator.cmod.runtime.display.XServerDisplayActivity com.tencent.ig/com.winlator.cmod.runtime.display.XServerDisplayActivity
+E	X1-BOX	com.izzy2lost.x1box/.LauncherActivity
+E	XENDROID	xendroid.compose/.EmulatorHostActivity
+E	XENRA	Ali.Xanite.green/Ali.Xanite.LauncherActivity Ali.Xanite/Ali.Xanite.LauncherActivity
+E	YABASANSHIRO-2	org.devmiyax.yabasanshioro2.pro/org.uoyabause.android.Yabause org.devmiyax.yabasanshioro2/org.uoyabause.android.Yabause
