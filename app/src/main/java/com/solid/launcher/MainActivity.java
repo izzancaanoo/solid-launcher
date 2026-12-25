@@ -412,7 +412,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             return;
         }
         String pkg = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage();
-        if (prefs.getBoolean("free", true)) Launch.freeRam(this, pkg);
+        Launch.freeRam(this, pkg);
         // RetroArch ignora el juego nuevo si ya está abierto con otro; si es el mismo, se retoma la partida.
         if (i.hasExtra("LIBRETRO") && !g.id.equals(prefs.getString("lastGame", null)))
             getSystemService(android.app.ActivityManager.class).killBackgroundProcesses(pkg);
@@ -431,7 +431,9 @@ public final class MainActivity extends Activity implements Shelf.Host {
     }
 
     private void openApp(App a, int display) {
-        if (!Apps.start(this, Apps.intent(a), display) || !a.game() || display == Launch.BOTTOM) return;
+        boolean play = a.game() && display != Launch.BOTTOM;
+        if (play) Launch.freeRam(this, a.pkg());
+        if (!Apps.start(this, Apps.intent(a), display) || !play) return;
         launched = true;
         BottomActivity.gameStarted(this);
     }
@@ -973,8 +975,7 @@ public final class MainActivity extends Activity implements Shelf.Host {
             int hash = 1;
             for (ResolveInfo r : l) hash += r.activityInfo.name.hashCode() * 31 + r.activityInfo.packageName.hashCode();
             if (hash == seen) return;
-            Set<String> emus = new HashSet<>();
-            for (String[] e : Catalog.get(this).emus.values()) for (String x : e) emus.add(x.substring(0, x.indexOf('/')));
+            Set<String> emus = Catalog.get(this).packages();
             List<Library.Found> found = new ArrayList<>();
             Set<String> all = new HashSet<>();
             for (ResolveInfo r : l) {

@@ -15,12 +15,14 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntConsumer;
 
 /** Aplicaciones instaladas; lo comparten la pantalla principal y la inferior. */
 final class Apps {
     static final Intent LAUNCHABLE = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
 
+    /** game: juego o emulador, es decir, algo que necesita toda la RAM. */
     record App(String id, String label, String pkg, boolean game) {}
 
     private Apps() {}
@@ -34,11 +36,12 @@ final class Apps {
     static List<App> load(Context c) {
         PackageManager pm = c.getPackageManager();
         List<App> l = new ArrayList<>();
+        Set<String> emus = Catalog.get(c).packages();
         for (ResolveInfo r : pm.queryIntentActivities(LAUNCHABLE, 0)) {
             ActivityInfo a = r.activityInfo;
             if (!a.packageName.equals(c.getPackageName()))
                 l.add(new App(new ComponentName(a.packageName, a.name).flattenToString(), r.loadLabel(pm).toString(),
-                        a.packageName, isGame(a.applicationInfo)));
+                        a.packageName, isGame(a.applicationInfo) || emus.contains(a.packageName)));
         }
         l.sort(Comparator.comparing(App::label, String.CASE_INSENSITIVE_ORDER));
         return l;

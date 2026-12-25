@@ -51,12 +51,12 @@ public final class BottomActivity extends Activity implements Shelf.Host {
             if (isOrderedBroadcast()) setResultCode(RESULT_OK); // "Estoy viva"
             switch (String.valueOf(i.getStringExtra(DO))) {
                 case GAME -> {
-                    game = true;
+                    playing(true);
                     sleep();
                 }
                 case MENU -> {
                     if (!game && shelf != null) return;
-                    game = false;
+                    playing(false);
                     main.removeCallbacks(sleep);
                     if (visible) wake();
                 }
@@ -126,7 +126,8 @@ public final class BottomActivity extends Activity implements Shelf.Host {
             finishAndRemoveTask(); // Sin segunda pantalla no pinta nada.
             return;
         }
-        game = state != null && state.getBoolean(GAME);
+        // Guardado en disco: si Android la reinicia por falta de RAM, tiene que volver en negro, no con el menú.
+        game = getSharedPreferences("bottom", MODE_PRIVATE).getBoolean(GAME, false);
         focusable(false);
         Sheet.immersive(getWindow());
         IntentFilter f = new IntentFilter(ACTION);
@@ -168,9 +169,9 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        out.putBoolean(GAME, game);
+    private void playing(boolean on) {
+        game = on;
+        getSharedPreferences("bottom", MODE_PRIVATE).edit().putBoolean(GAME, on).apply();
     }
 
     @Override
@@ -225,6 +226,7 @@ public final class BottomActivity extends Activity implements Shelf.Host {
         int id = ++load;
         new Thread(() -> {
             List<Apps.App> l = Apps.load(this);
+            Catalog.release();
             main.post(() -> {
                 if (id == load && shelf != null)
                     shelf.show("Aplicaciones", String.valueOf(l.size()), true, Apps.section(l), "", shelf.selected(),
@@ -302,8 +304,10 @@ public final class BottomActivity extends Activity implements Shelf.Host {
     }
 
     private void launch(Apps.App a, int display) {
-        if (Apps.start(this, Apps.intent(a), display) && display == Launch.TOP && a.game()) {
-            game = true;
+        boolean play = display == Launch.TOP && a.game();
+        if (play) Launch.freeRam(this, a.pkg());
+        if (Apps.start(this, Apps.intent(a), display) && play) {
+            playing(true);
             sleep();
         }
     }

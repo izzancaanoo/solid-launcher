@@ -575,6 +575,11 @@ public class AppTest {
             list.getOnItemClickListener().onItemClick(list, null, row, row);
             idle();
             assertEquals(row == 0 ? 0 : id, launchedOn(low.getNextStartedActivityForResult()));
+            // Un emulador arriba también es jugar; abajo, no.
+            assertEquals(row == 1, bottomField("shelf") != null);
+            assertNull(low.getNextStartedActivityForResult());
+            BottomActivity.showMenu(act, () -> true); // Se vuelve a Solid.
+            idle();
         }
 
         // Juego arriba: negro. Un toque enseña el menú sin abrir nada; el siguiente abre abajo sin preguntar.
@@ -583,6 +588,14 @@ public class AppTest {
         assertEquals("org.ppsspp.ppsspp", top.getNextStartedActivityForResult().intent.getComponent().getPackageName());
         assertNull("abajo, negro", bottomField("shelf"));
         assertNull(bottomField("covers"));
+        // Reiniciada por falta de RAM con el juego abierto: vuelve en negro.
+        c = Robolectric.buildActivity(BottomActivity.class, new Intent(),
+                android.app.ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
+        bottom = c.get();
+        c.setup();
+        idle();
+        assertNull(bottomField("shelf"));
+        low = Shadow.extract(bottom);
         tap(200, 300);
         assertNotNull(bottomField("shelf"));
         assertNull(low.getNextStartedActivityForResult());

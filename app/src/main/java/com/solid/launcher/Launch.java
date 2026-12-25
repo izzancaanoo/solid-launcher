@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -242,11 +241,10 @@ final class Launch {
 
     /** Cierra apps en segundo plano (nunca las del sistema, ni emuladores con una partida a medias). */
     static void freeRam(Context c, String keep) {
-        Set<String> skip = new HashSet<>();
+        if (!c.getSharedPreferences("solid", Context.MODE_PRIVATE).getBoolean("free", true)) return;
+        Set<String> skip = Catalog.get(c).packages();
         skip.add(c.getPackageName());
         skip.add(keep);
-        for (String[] entries : Catalog.get(c).emus.values())
-            for (String e : entries) skip.add(e.substring(0, e.indexOf('/')));
         ActivityManager am = c.getSystemService(ActivityManager.class);
         Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo r : c.getPackageManager().queryIntentActivities(q, 0)) {

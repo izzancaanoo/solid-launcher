@@ -43,6 +43,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- stateNotNeeded es imprescindible: si falta RAM, Android cierra este proceso. Sin él, borra la actividad y
+             arranca otro "inicio" en esta pantalla, que le quita el primer plano al juego de arriba (prioridad 0 → 50)
+             y Android lo mata a continuación. Con él, la reinicia en su sitio y el juego no pierde el primer plano. -->
         <!-- Pantalla inferior. Con Solid como launcher principal, Android también la usa como inicio de esa pantalla. -->
         <activity
             android:name=".BottomActivity"
@@ -51,6 +54,7 @@
             android:exported="true"
             android:process=":bottom"
             android:resizeableActivity="true"
+            android:stateNotNeeded="true"
             android:taskAffinity="com.solid.launcher.bottom">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

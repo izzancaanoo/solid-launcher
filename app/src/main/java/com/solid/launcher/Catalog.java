@@ -95,6 +95,13 @@ final class Catalog {
         for (int i = 0; i < extra.length; i += 2) alias.putIfAbsent(extra[i], extra[i + 1]);
     }
 
+    /** Paquetes de todos los emuladores conocidos. */
+    Set<String> packages() {
+        Set<String> out = new HashSet<>();
+        for (String[] entries : emus.values()) for (String e : entries) out.add(e.substring(0, e.indexOf('/')));
+        return out;
+    }
+
     static String norm(String s) {
         return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
