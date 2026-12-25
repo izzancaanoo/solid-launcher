@@ -106,6 +106,7 @@ public class AppTest {
         info.authority = AUTH;
         Robolectric.buildContentProvider(Storage.class).create(info);
         Storage.FILES.clear();
+        Storage.mtime = 5;
         String[] files = {
                 "psp/Persona 3 Portable (Europe).iso", "psp/God of War - Chains of Olympus (USA).iso", "psp/Patapon.iso",
                 "psp/Crisis Core - Final Fantasy VII.iso", "psp/Daxter.iso", "psp/Lumines.iso", "psp/LocoRoco.iso",
